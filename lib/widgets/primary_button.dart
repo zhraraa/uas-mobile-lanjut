@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
 
 class PrimaryButton extends StatelessWidget {
-  final String text;
+  final String? text;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool isLoading;
@@ -16,7 +15,7 @@ class PrimaryButton extends StatelessWidget {
 
   const PrimaryButton({
     super.key,
-    required this.text,
+    this.text,
     this.onPressed,
     this.icon,
     this.isLoading = false,
@@ -75,11 +74,11 @@ class PrimaryButton extends StatelessWidget {
                   children: [
                     if (icon != null) ...[
                       Icon(icon, color: fgColor),
-                      SizedBox(width: 8),
+                      if (text != null) ...[SizedBox(width: 8)],
                     ],
                     
                     Text(
-                      text,
+                      text ?? '',
                       style: textStyle ?? Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: fgColor,
                       )
