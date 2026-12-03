@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:uas_mobile_lanjut/services/auth_service.dart';
+import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
 
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key});
@@ -8,13 +10,71 @@ class SignInPage extends StatefulWidget {
 }
 
 class _SignInPageState extends State<SignInPage> {
+  final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+
   
   bool _isObscure = true;
   bool isChecked = false;
+  bool isLoading = false;
+
+  final AuthService authService = AuthService();
+
+  Future<void> login() async {
+    if (emailController.text.isEmpty || passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Username dan password wajib diisi',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      final data = await authService.login(
+        email: emailController.text.trim(),
+        password: passwordController.text,
+      );
+
+      final token = data['data']['token'];
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Login Berhasil'
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.toString().replaceFirst('Exception: ', ''),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   void dispose() {
+    emailController.dispose();
     passwordController.dispose();
     super.dispose();
   }
@@ -36,7 +96,7 @@ class _SignInPageState extends State<SignInPage> {
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
             ),
-            SizedBox(height: 10,),
+            SizedBox(height: 15,),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,8 +105,9 @@ class _SignInPageState extends State<SignInPage> {
                   "Email",
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
-                SizedBox(height: 10,),
+                SizedBox(height: 15,),
                 TextField(
+                  controller: emailController,
                   keyboardType: TextInputType.emailAddress,
                   style: Theme.of(context).textTheme.bodyMedium,
                   decoration: InputDecoration(
@@ -67,7 +128,7 @@ class _SignInPageState extends State<SignInPage> {
                 )
               ],
             ),
-            SizedBox(height: 10,),
+            SizedBox(height: 15,),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,8 +137,9 @@ class _SignInPageState extends State<SignInPage> {
                   "Password",
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
-                SizedBox(height: 10,),
+                SizedBox(height: 15,),
                 TextField(
+                  controller: passwordController,
                   keyboardType: TextInputType.visiblePassword,
                   style: Theme.of(context).textTheme.bodyMedium,
                   decoration: InputDecoration(
@@ -135,21 +197,18 @@ class _SignInPageState extends State<SignInPage> {
                     )
                   ],
                 ),
-                SizedBox(height: 10,),
+                SizedBox(height: 15,),
                 
-                SizedBox(
-                  height: 35,
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: (){},
-                    style: ElevatedButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.surface,
-                      backgroundColor: Theme.of(context).colorScheme.primary,
-                      textStyle: Theme.of(context).textTheme.bodyMedium
-                    ),
-                    child: Text("Sign In"),
-                  ),
-                )
+                
+                PrimaryButton(
+                  text: 'Sign In',
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  isFullWidth: true,
+                  isLoading: isLoading,
+                  onPressed: isLoading ? null : login,
+                  textColor: Theme.of(context).colorScheme.onPrimary,
+                ),
+              
                 
                 
               ],
