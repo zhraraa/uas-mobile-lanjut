@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uas_mobile_lanjut/services/auth_service.dart';
 import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
 import '../widgets/highlight_text.dart';
 
@@ -10,15 +11,99 @@ class SignUpPage extends StatefulWidget {
 }
 
 class _SignUpPageState extends State<SignUpPage> {
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+  final TextEditingController passwordConfirmationController = TextEditingController();
   
   bool _isObscurePassword = true;
   bool _isObscurePasswordConfirmation = true;
-  bool isChecked = false;
+  bool isLoading = false;
+
+  final AuthService authService = AuthService();
+
+  Future<void> register() async {
+    if (
+      nameController.text.isEmpty || 
+      emailController.text.isEmpty || 
+      phoneController.text.isEmpty || 
+      passwordController.text.isEmpty || 
+      passwordConfirmationController.text.isEmpty
+    ) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Semua field wajib diisi',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    if (passwordController.text != passwordConfirmationController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Password tidak cocok',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      final data = await authService.register(
+        name: nameController.text.trim(),
+        email: emailController.text.trim(),
+        phone: phoneController.text.trim(),
+        password: passwordController.text,
+        passwordConfirmation: passwordConfirmationController.text,
+      );
+
+      final dataUser = data['data']['user'];
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${data['message']} - Nama: ${dataUser['name']} - Email: ${dataUser['email']} - Role: ${dataUser['role']}'
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.toString().replaceFirst('Exception: ', ''),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    phoneController.dispose();
     passwordController.dispose();
+    passwordConfirmationController.dispose();
     super.dispose();
   }
 
@@ -66,6 +151,7 @@ class _SignUpPageState extends State<SignUpPage> {
                             SizedBox(height: 6),
                             
                             TextField(
+                              controller: nameController,
                               keyboardType: TextInputType.text,
                               style: Theme.of(context).textTheme.labelLarge,
                               decoration: InputDecoration(
@@ -101,6 +187,7 @@ class _SignUpPageState extends State<SignUpPage> {
                             SizedBox(height: 6),
                             
                             TextField(
+                              controller: emailController,
                               keyboardType: TextInputType.emailAddress,
                               style: Theme.of(context).textTheme.labelLarge,
                               decoration: InputDecoration(
@@ -136,6 +223,7 @@ class _SignUpPageState extends State<SignUpPage> {
                             SizedBox(height: 6),
                             
                             TextField(
+                              controller: phoneController,
                               keyboardType: TextInputType.phone,
                               style: Theme.of(context).textTheme.labelLarge,
                               decoration: InputDecoration(
@@ -171,6 +259,7 @@ class _SignUpPageState extends State<SignUpPage> {
                             SizedBox(height: 6),
                             
                             TextField(
+                              controller: passwordController,
                               keyboardType: TextInputType.visiblePassword,
                               obscureText: _isObscurePassword,
                               style: Theme.of(context).textTheme.labelLarge,
@@ -219,6 +308,7 @@ class _SignUpPageState extends State<SignUpPage> {
                             SizedBox(height: 6),
                             
                             TextField(
+                              controller: passwordConfirmationController,
                               keyboardType: TextInputType.visiblePassword,
                               obscureText: _isObscurePasswordConfirmation,
                               style: Theme.of(context).textTheme.labelLarge,
@@ -258,12 +348,14 @@ class _SignUpPageState extends State<SignUpPage> {
                         PrimaryButton(
                           text: 'Sign Up',
                           onPressed: () {
-                            
+                            isLoading ? null : register();
                           },
 
                           padding: EdgeInsets.symmetric(vertical: 14),
                           backgroundColor: Theme.of(context).colorScheme.primary,
                           textColor: Theme.of(context).colorScheme.onPrimary,
+                          isLoading: isLoading,
+                          isFullWidth: true,
                         )
                       ],
                     ),
