@@ -15,9 +15,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Mobile Lanjut',
       theme: AppTheme.theme,
-      home: const Scaffold(
-        body: SignUpPage(),
-      ),
+      home: SignUpPage(),
     );
   }
 }

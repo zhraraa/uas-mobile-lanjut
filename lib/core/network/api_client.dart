@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import '../constants/api_constants.dart';
@@ -94,7 +93,8 @@ class ApiClient {
   Future<Map<String, dynamic>> postMultipart(
     String endpoint, {
     required String fileField,
-    required String filePath,
+    required List<int> fileBytes,
+    required String fileName,
     Map<String, String>? fields,
   }) async {
     try {
@@ -104,7 +104,8 @@ class ApiClient {
       if (fields != null) {
         req.fields.addAll(fields);
       }
-      req.files.add(await http.MultipartFile.fromPath(fileField, filePath));
+      
+      req.files.add(http.MultipartFile.fromBytes(fileField, fileBytes, filename: fileName));
 
       final streamed = await req.send().timeout(ApiConstants.receiveTimeout);
       final res = await http.Response.fromStream(streamed);
@@ -169,7 +170,7 @@ class ApiClient {
         message: 'Koneksi timeout. Silakan coba lagi.',
       );
     }
-    if (e is SocketException || e is http.ClientException) {
+    if (e is http.ClientException) {
       return const ApiException(
         type: ApiExceptionType.network,
         message: 'Tidak dapat terhubung ke server. Periksa internet Anda.',
