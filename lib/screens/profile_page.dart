@@ -1,220 +1,474 @@
 import 'package:flutter/material.dart';
 
+import '../data/models/user_model.dart';
 import '../theme/app_colors.dart';
+import '../widgets/highlight_text.dart';
 import '../widgets/profile_info_tile.dart';
 
-class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+class ProfilePage extends StatelessWidget {
+  final UserModel? user;
 
-  @override
-  State<ProfilePage> createState() => _ProfilePageState();
-}
+  const ProfilePage({super.key, this.user});
 
-class _ProfilePageState extends State<ProfilePage> {
-  bool _isNotificationOn = true;
+  String _getInitials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return 'U';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  String _capitalize(String text) {
+    if (text.isEmpty) return '';
+    return text[0].toUpperCase() + text.substring(1);
+  }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // Fallback data sementara sebelum disambung ke SessionStorage / API profil
+    final currentUser =
+        user ??
+        UserModel(
+          id: 1,
+          name: 'Irfan Munawar',
+          email: 'sampleemail@gmail.com',
+          phone: '081234567890',
+          role: 'customer',
+          isActive: true,
+        );
 
     return Scaffold(
       backgroundColor: AppColors.basePutih,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-          child: Column(
-            children: [
-              // 1. Lingkaran Avatar IM (Comic Yellow #F7D76B + Ink Black outline)
-              Center(
-                child: Container(
-                  width: 90,
-                  height: 90,
-                  decoration: BoxDecoration(
-                    color: AppColors.baseKuning,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppColors.primaryTeks,
-                      width: 2.2,
-                    ),
-                    boxShadow: const [
-                      BoxShadow(
+      body: Stack(
+        children: [
+          // Dekorasi latar kiri atas (sama seperti signup_page.dart)
+          Positioned(
+            top: 0,
+            left: 0,
+            child: IgnorePointer(
+              child: Image.asset(
+                'assets/decorations/top.png',
+                width: 200,
+                cacheWidth: 400,
+                opacity: const AlwaysStoppedAnimation(0.55),
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+              child: Column(
+                children: [
+                  // 1. Judul Halaman "Profil" dengan stabilo HighlightText
+                  Center(
+                    child: HighlightText(
+                      text: 'Profil',
+                      highlightHeight: 10,
+                      style: textTheme.headlineMedium?.copyWith(
+                        fontSize: 23,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
                         color: AppColors.primaryTeks,
-                        offset: Offset(0, 3),
-                        blurRadius: 0,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // 2. Avatar Inisial + Dekorasi Burst + Ikon Kamera
+                  Center(
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          top: -12,
+                          left: -22,
+                          child: Transform.rotate(
+                            angle: -0.65,
+                            child: Image.asset(
+                              'assets/decorations/burst.png',
+                              width: 28,
+                              cacheWidth: 100,
+                              errorBuilder: (_, _, _) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
+                        ),
+                        Container(
+                          width: 92,
+                          height: 92,
+                          decoration: BoxDecoration(
+                            color: AppColors.baseKuning,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.primaryTeks,
+                              width: 2.5,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: AppColors.primaryTeks,
+                                offset: Offset(0, 3),
+                                blurRadius: 0,
+                              ),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            _getInitials(currentUser.name),
+                            style: textTheme.headlineMedium?.copyWith(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primaryTeks,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: GestureDetector(
+                            onTap: () {},
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryBiru,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.primaryTeks,
+                                  width: 1.8,
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.camera_alt_outlined,
+                                color: AppColors.basePutih,
+                                size: 15,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // 3. Nama & Email
+                  Text(
+                    currentUser.name,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      height: 1.3,
+                      color: AppColors.primaryTeks,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    currentUser.email,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                      height: 1.5,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // 4. Badge Role (Customer) & Status (Aktif)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.baseKuning,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: AppColors.primaryTeks,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Text(
+                          _capitalize(currentUser.role),
+                          style: textTheme.bodySmall?.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryTeks,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: currentUser.isActive
+                              ? AppColors.baseSukses
+                              : AppColors.baseError,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: AppColors.primaryTeks,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: currentUser.isActive
+                                    ? AppColors.hijauSukses
+                                    : AppColors.merahError,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              currentUser.isActive ? 'Aktif' : 'Nonaktif',
+                              style: textTheme.bodySmall?.copyWith(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: currentUser.isActive
+                                    ? AppColors.hijauSukses
+                                    : AppColors.merahError,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    'IM',
-                    style: textTheme.headlineMedium?.copyWith(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
-                      color: AppColors.primaryTeks,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
+                  const SizedBox(height: 22),
 
-              // 2. Nama & Email
-              Text(
-                'Irfan Munawar',
-                style: textTheme.titleMedium?.copyWith(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  height: 1.3,
-                  color: AppColors.primaryTeks,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'sampleemail@gmail.com',
-                style: textTheme.bodyMedium?.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  height: 1.5,
-                  color: const Color(0xFF6B7280), // Text Secondary
-                ),
-              ),
-              const SizedBox(height: 20),
+                  // 5. Card 1: Info Pribadi (Telepon, Jenis Kelamin, Tgl Lahir, Alamat)
+                  _profileComicCard(
+                    children: [
+                      ProfileInfoTile(
+                        icon: Icons.phone_outlined,
+                        label: 'Nomor Telepon',
+                        value: currentUser.phone.isNotEmpty
+                            ? currentUser.phone
+                            : '-',
+                      ),
+                      _thinDivider(),
+                      const ProfileInfoTile(
+                        icon: Icons.male_outlined,
+                        label: 'Jenis Kelamin',
+                        value: 'Laki-laki',
+                      ),
+                      _thinDivider(),
+                      const ProfileInfoTile(
+                        icon: Icons.calendar_today_outlined,
+                        label: 'Tanggal Lahir',
+                        value: '20 Mei 1998',
+                      ),
+                      _thinDivider(),
+                      const ProfileInfoTile(
+                        icon: Icons.location_on_outlined,
+                        label: 'Alamat',
+                        value: 'Jl. Sudirman No. 10, Bandar Lampung, Lampung 35111',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
 
-              Divider(
-                color: AppColors.mutedStroke.withValues(alpha: 0.4),
-                thickness: 1,
-              ),
-              const SizedBox(height: 16),
-
-              // 3. Tiga Tombol Aksi Bulat (Wishlist, Pesan, Lainnya)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _circleActionButton(Icons.favorite_border, () {}),
-                  const SizedBox(width: 14),
-                  _circleActionButton(Icons.chat_bubble_outline, () {}),
-                  const SizedBox(width: 14),
-                  _circleActionButton(Icons.more_horiz, () {}),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // 4. Card Data Diri (Address, Gender, Phone Number)
-              _profileSectionCard(
-                children: [
-                  const ProfileInfoTile(
-                    icon: Icons.location_on_outlined,
-                    label: 'Address lane',
-                    value: 'Sample road, Sample',
-                  ),
-                  Divider(
-                    color: AppColors.mutedStroke.withValues(alpha: 0.3),
-                    height: 1,
-                  ),
-                  const ProfileInfoTile(
-                    icon: Icons.male_outlined,
-                    label: 'Gender',
-                    value: 'Male',
-                  ),
-                  Divider(
-                    color: AppColors.mutedStroke.withValues(alpha: 0.3),
-                    height: 1,
-                  ),
-                  const ProfileInfoTile(
-                    icon: Icons.phone_outlined,
-                    label: 'Phone Number',
-                    value: '0000000000',
+                  // 6. Card 2: Menu (Edit Profil & Keluar)
+                  _profileComicCard(
+                    children: [
+                      ProfileInfoTile(
+                        icon: Icons.edit_note_outlined,
+                        label: 'Edit Profil',
+                        showCircleIcon: false,
+                        trailing: const Icon(
+                          Icons.chevron_right,
+                          color: AppColors.primaryTeks,
+                          size: 20,
+                        ),
+                        onTap: () {},
+                      ),
+                      _thinDivider(),
+                      ProfileInfoTile(
+                        icon: Icons.logout,
+                        label: 'Keluar',
+                        showCircleIcon: false,
+                        iconColor: AppColors.merahError,
+                        titleColor: AppColors.merahError,
+                        trailing: const Icon(
+                          Icons.chevron_right,
+                          color: AppColors.merahError,
+                          size: 20,
+                        ),
+                        onTap: () {},
+                      ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-
-              // 5. Card Pengaturan (Help Center, Notification, Log out)
-              _profileSectionCard(
-                children: [
-                  ProfileInfoTile(
-                    icon: Icons.info_outline,
-                    label: 'Help Center',
-                    onTap: () {},
-                  ),
-                  Divider(
-                    color: AppColors.mutedStroke.withValues(alpha: 0.3),
-                    height: 1,
-                  ),
-                  ProfileInfoTile(
-                    icon: Icons.notifications_none,
-                    label: 'Notification',
-                    trailing: Switch(
-                      value: _isNotificationOn,
-                      activeThumbColor: AppColors.basePutih,
-                      activeTrackColor: AppColors.primaryBiru,
-                      onChanged: (val) {
-                        setState(() {
-                          _isNotificationOn = val;
-                        });
-                      },
-                    ),
-                  ),
-                  Divider(
-                    color: AppColors.mutedStroke.withValues(alpha: 0.3),
-                    height: 1,
-                  ),
-                  ProfileInfoTile(
-                    icon: Icons.logout,
-                    label: 'Log out',
-                    iconColor: AppColors.merahError,
-                    iconBgColor: AppColors.baseError,
-                    titleColor: AppColors.merahError,
-                    onTap: () {},
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
-    );
-  }
 
-  Widget _circleActionButton(IconData icon, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 46,
-        height: 46,
+      // 7. Bottom Navigation Bar
+      bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: AppColors.basePutih,
-          shape: BoxShape.circle,
-          border: Border.all(color: AppColors.primaryTeks, width: 1.5),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.primaryTeks,
-              offset: Offset(0, 2.5),
-              blurRadius: 0,
+          border: Border(
+            top: BorderSide(
+              color: AppColors.mutedStroke.withValues(alpha: 0.35),
+              width: 1,
             ),
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _navItem(context, Icons.home_outlined, 'Beranda'),
+            _navItem(context, Icons.menu_book_outlined, 'Katalog'),
+            _cartNavItem(context, 3),
+            _activeProfileNavItem(context),
           ],
         ),
-        child: Icon(icon, color: AppColors.primaryTeks, size: 20),
       ),
     );
   }
 
-  Widget _profileSectionCard({required List<Widget> children}) {
+  Widget _thinDivider() {
+    return Divider(
+      color: AppColors.mutedStroke.withValues(alpha: 0.35),
+      height: 1,
+    );
+  }
+
+  Widget _profileComicCard({required List<Widget> children}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: AppColors.basePutih,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primaryTeks, width: 1.8),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.primaryTeks,
-            offset: Offset(0, 3),
-            blurRadius: 0,
-          ),
-        ],
+        border: const Border(
+          top: BorderSide(width: 2, color: AppColors.primaryTeks),
+          bottom: BorderSide(width: 5, color: AppColors.primaryTeks),
+          left: BorderSide(width: 2, color: AppColors.primaryTeks),
+          right: BorderSide(width: 5, color: AppColors.primaryTeks),
+        ),
       ),
       child: Column(children: children),
+    );
+  }
+
+  Widget _navItem(BuildContext context, IconData icon, String label) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          size: 22,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            height: 1.2,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _cartNavItem(BuildContext context, int count) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Icon(
+              Icons.shopping_cart_outlined,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              size: 22,
+            ),
+            if (count > 0)
+              Positioned(
+                right: -6,
+                top: -4,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryBiru,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '$count',
+                    style: const TextStyle(
+                      color: AppColors.basePutih,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Keranjang',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            height: 1.2,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _activeProfileNavItem(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: AppColors.baseKuning,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.primaryTeks, width: 1.5),
+          ),
+          child: const Icon(
+            Icons.person_outline,
+            color: AppColors.primaryTeks,
+            size: 18,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'Profil',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            height: 1.2,
+            color: AppColors.primaryTeks,
+          ),
+        ),
+      ],
     );
   }
 }
