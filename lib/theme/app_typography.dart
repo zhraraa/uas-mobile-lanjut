@@ -5,11 +5,19 @@ class AppTypography {
   static const String _fontFamily = 'PlusJakartaSans';
 
   static const TextTheme textTheme = TextTheme(
+    //judul tebal
+    headlineLarge: TextStyle(
+      fontFamily: _fontFamily,
+      fontSize: 28,
+      fontWeight: FontWeight.w900,
+      color: AppColors.primaryTeks,
+    ),
+
     //judul besar
     headlineMedium: TextStyle(
       fontFamily: _fontFamily,
       fontSize: 28,
-      fontWeight: FontWeight.w700, // Bold (700)
+      fontWeight: FontWeight.w700,
       color: AppColors.primaryTeks,
     ),
 
@@ -25,7 +33,7 @@ class AppTypography {
     labelLarge: TextStyle(
       fontFamily: _fontFamily,
       fontSize: 14,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w700,
       color: AppColors.primaryTeks,
     ),
 
