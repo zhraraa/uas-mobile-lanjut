@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:uas_mobile_lanjut/core/constants/app_route.dart';
 import 'package:uas_mobile_lanjut/viewmodels/register_viewmodel.dart';
 import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
+import 'package:uas_mobile_lanjut/widgets/status_dialog.dart';
 import '../widgets/highlight_text.dart';
 
 class SignUpPage extends StatefulWidget {
@@ -32,20 +34,21 @@ class _SignUpPageState extends State<SignUpPage> {
 
     if (isSuccess) {
       final res = _viewModel.result!;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '${res.message} - Nama: ${res.user?.name} - Email: ${res.user?.email} - Role: ${res.user?.role}',
-          ),
-        ),
+      await StatusDialog.showSuccess(
+        context,
+        title: 'Registrasi Berhasil',
+        message: res.message,
+        buttonText: 'Oke',
+        onConfirm: () {
+          Navigator.pushReplacementNamed(context, AppRoutes.login);
+        },
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _viewModel.errorMessage ?? 'Registrasi gagal',
-          ),
-        ),
+      await StatusDialog.showError(
+        context,
+        title: 'Registrasi Gagal',
+        message: _viewModel.errorMessage!,
+        buttonText: 'Oke',
       );
     }
   }
@@ -388,7 +391,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
                             InkWell(
                               onTap: () {
-                                Navigator.pushReplacementNamed(context, '/login');
+                                Navigator.pushReplacementNamed(context, AppRoutes.login);
                               },
 
                               child: HighlightText(
