@@ -23,4 +23,14 @@ class AuthRepository {
       passwordConfirmation: passwordConfirmation,
     );
   }
+
+  Future<LoginResponseModel> login({
+    required String email,
+    required String password,
+  }) {
+    return _authService.login(
+      email: email.trim(),
+      password: password
+    );
+  }
 }

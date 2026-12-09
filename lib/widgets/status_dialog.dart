@@ -105,7 +105,7 @@ class StatusDialog extends StatelessWidget {
               width: AppSizes.lottieSm,
               height: AppSizes.lottieSm,
               child: Transform.scale(
-                scale: 2.2,
+                scale: lottieAsset == AppConstants.lottieSuccess ? 1.3 : 2.2,
                 child: Lottie.asset(
                   lottieAsset,
                   fit: BoxFit.contain,

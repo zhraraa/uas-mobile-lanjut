@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:uas_mobile_lanjut/services/auth_service.dart';
+import 'package:uas_mobile_lanjut/core/constants/app_route.dart';
+import 'package:uas_mobile_lanjut/viewmodels/login_viewmodel.dart';
 import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
+import 'package:uas_mobile_lanjut/widgets/status_dialog.dart';
 
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key});
@@ -13,62 +15,35 @@ class _SignInPageState extends State<SignInPage> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
-  
-  bool _isObscure = true;
-  bool isChecked = false;
-  bool isLoading = false;
+  final LoginViewmodel _viewmodel = LoginViewmodel();
 
-  final AuthService authService = AuthService();
+  Future<void> _onSignInPressed() async {
+    final isSuccess = await _viewmodel.login(
+      email: emailController.text,
+      password: passwordController.text,
+    );
 
-  Future<void> login() async {
-    if (emailController.text.isEmpty || passwordController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Username dan password wajib diisi',
-          ),
-        ),
+    if (!mounted) return;
+
+    if (isSuccess) {
+      final res = _viewmodel.result!;
+
+      await StatusDialog.showSuccess(
+        context,
+        title: 'Login Berhasil',
+        message: 'Selamat Datang ${res.user?.name ?? 'Pengguna'}',
+        buttonText: 'Oke',
+        onConfirm: () {
+          
+        },
       );
-      return;
-    }
-
-    setState(() {
-      isLoading = true;
-    });
-
-    try {
-      final data = await authService.login(
-        email: emailController.text.trim(),
-        password: passwordController.text,
+    } else {
+      await StatusDialog.showError(
+        context,
+        title: 'Login Gagal',
+        message: _viewmodel.errorMessage!,
+        buttonText: 'Oke',
       );
-
-      final token = data['data']['token'];
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Login Berhasil'
-          ),
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
-          ),
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          isLoading = false;
-        });
-      }
     }
   }
 
@@ -84,139 +59,136 @@ class _SignInPageState extends State<SignInPage> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       
-      body:Padding(
-        padding: EdgeInsetsGeometry.symmetric(horizontal: 20, vertical: 30),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Center(
-              child:Text(
-                "Sign In",
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-            ),
-            SizedBox(height: 15,),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
+      body: SafeArea(
+        child: ListenableBuilder(listenable: _viewmodel, builder: (context, _) {
+          return Padding(
+            padding: EdgeInsetsGeometry.symmetric(horizontal: 20, vertical: 30),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  "Email",
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                SizedBox(height: 15,),
-                TextField(
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  decoration: InputDecoration(
-                    hintText: 'sample@gmail.com',
-                    hintStyle: Theme.of(context).textTheme.bodyMedium,
-                    prefixIcon: Icon(
-                      Icons.mail_outline,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      size: 20,
-                    ),
-                    filled: true,
-                    fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(15),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                )
-              ],
-            ),
-            SizedBox(height: 15,),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Password",
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                SizedBox(height: 15,),
-                TextField(
-                  controller: passwordController,
-                  keyboardType: TextInputType.visiblePassword,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  decoration: InputDecoration(
-                    hintText: 'Masukkan Password',
-                    hintStyle: Theme.of(context).textTheme.bodyMedium,
-                    prefixIcon: Icon(
-                      Icons.lock_outlined,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      size: 20,
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _isObscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        size: 20,
-                      ),
-                      onPressed: (){
-                        setState(() {
-                          _isObscure = !_isObscure;
-                        });
-                      },
-                    ),
-                    filled: true,
-                    fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(15),
-                      borderSide: BorderSide.none,
-                    ),
+                Center(
+                  child:Text(
+                    "Sign In",
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
                 ),
-                SizedBox(height: 3,),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                SizedBox(height: 15,),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Checkbox(
-                          value: isChecked,
-                          onChanged: (bool? newValue) {
-                            setState(() {
-                              isChecked = newValue ?? false;
-                            });
-                          },
-                        ),
-                        SizedBox(width: 2,),
-                        Text(
-                          'Ingat Saya',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        )
-                      ],
-                    ),
                     Text(
-                      'Lupa Password?',
-                      style: Theme.of(context).textTheme.bodySmall,
+                      "Email",
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    SizedBox(height: 15,),
+                    TextField(
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                      decoration: InputDecoration(
+                        hintText: 'sample@gmail.com',
+                        hintStyle: Theme.of(context).textTheme.bodyMedium,
+                        prefixIcon: Icon(
+                          Icons.mail_outline,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          size: 20,
+                        ),
+                        filled: true,
+                        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(15),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
                     )
                   ],
                 ),
                 SizedBox(height: 15,),
-                
-                
-                PrimaryButton(
-                  text: 'Sign In',
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  isFullWidth: true,
-                  isLoading: isLoading,
-                  onPressed: isLoading ? null : login,
-                  textColor: Theme.of(context).colorScheme.onPrimary,
-                ),
-              
-                
-                
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Password",
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    SizedBox(height: 15,),
+                    TextField(
+                      controller: passwordController,
+                      obscureText: _viewmodel.isObscure,
+                      keyboardType: TextInputType.visiblePassword,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                      decoration: InputDecoration(
+                        hintText: 'Masukkan Password',
+                        hintStyle: Theme.of(context).textTheme.bodyMedium,
+                        prefixIcon: Icon(
+                          Icons.lock_outlined,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          size: 20,
+                        ),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _viewmodel.isObscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            size: 20,
+                          ),
+                          onPressed: (){
+                            _viewmodel.toggleObscure();
+                          },
+                        ),
+                        filled: true,
+                        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(15),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 3,),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Checkbox(
+                              value: _viewmodel.isChecked,
+                              onChanged: (bool? newValue) {
+                                _viewmodel.toggleChecked();
+                              },
+                            ),
+                            SizedBox(width: 2,),
+                            Text(
+                              'Ingat Saya',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            )
+                          ],
+                        ),
+                        Text(
+                          'Lupa Password?',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        )
+                      ],
+                    ),
+                    SizedBox(height: 15,),
+                    
+                    
+                    PrimaryButton(
+                      text: 'Sign In',
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      isFullWidth: true,
+                      isLoading: _viewmodel.isLoading,
+                      onPressed: _viewmodel.isLoading ? null : _onSignInPressed,
+                      textColor: Theme.of(context).colorScheme.onPrimary,
+                    ),
+                  ],
+                )
               ],
             )
-          ],
-        )
+          );
+        })
       )
-      
     );
   }
 }
