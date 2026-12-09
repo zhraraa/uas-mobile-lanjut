@@ -17,14 +17,12 @@ class LoginViewmodel extends ChangeNotifier {
   String? _errorMessage;
   LoginResponseModel? _result;
   bool _isObscure = true;
-  bool _isChecked = false;
 
   ViewState get state => _state;
   String? get errorMessage => _errorMessage;
   LoginResponseModel? get result => _result;
   bool get isObscure => _isObscure;
   bool get isLoading => _state == ViewState.loading;
-  bool get isChecked => _isChecked;
 
   Future<bool> login({
     required String email,
@@ -74,11 +72,6 @@ class LoginViewmodel extends ChangeNotifier {
 
   void toggleObscure() {
     _isObscure = !_isObscure;
-    notifyListeners();
-  }
-
-  void toggleChecked() {
-    _isChecked = !_isChecked;
     notifyListeners();
   }
   

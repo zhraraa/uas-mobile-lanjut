@@ -18,7 +18,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Mobile Lanjut',
       theme: AppTheme.theme,
-      initialRoute: AppRoutes.home,
+      initialRoute: AppRoutes.login,
       routes: {
         AppRoutes.register:(context) => const SignUpPage(),
         AppRoutes.login:(context) => const SignInPage(),
