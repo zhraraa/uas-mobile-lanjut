@@ -1,12 +1,12 @@
-import 'package:flutter/foundation.dart';
-import 'package:uas_mobile_lanjut/models/product_model.dart';
-import '../models/category_model.dart';
-import '../services/category_service.dart';
-import '../models/product_model.dart';
-import '../services/product_service.dart';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
+import 'package:uas_mobile_lanjut/core/constants/app_constants.dart';
+import 'package:uas_mobile_lanjut/data/models/product_model.dart';
+import 'package:uas_mobile_lanjut/theme/app_sizes.dart';
+import 'package:uas_mobile_lanjut/viewmodels/katalog_viewmodel.dart';
 import 'package:uas_mobile_lanjut/widgets/highlight_text.dart';
 import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
+import 'package:uas_mobile_lanjut/core/state/view_state.dart';
 
 class CatalogPage extends StatefulWidget {
   const CatalogPage({super.key});
@@ -16,50 +16,27 @@ class CatalogPage extends StatefulWidget {
 }
 
 class _CatalogPageState extends State<CatalogPage> {
-  List <CategoryModel> categories = [];
-  bool isLoadingCategories = true;
-  int? selectedCategoryId;
-
-  List<ProductModel> products = [];
-  bool isLoadingProducts = true;
+  final KatalogViewmodel _viewModel = KatalogViewmodel();
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    loadCategories();
-    loadProducts();
-  }
-
-  Future<void> loadCategories()async {
-    try{
-      final result = await CategoryService().fetchCategories();
-      setState(() {
-        categories = result;
-        isLoadingCategories = false;
-      });
-    } catch (e) {
-      setState(() => isLoadingCategories = false);
-      debugPrint('Error load kategori: $e');
-    }
-  }
-  
-  Future<void> loadProducts() async {
-    setState(() {
-      isLoadingProducts = true;
+    _viewModel.getAllCategories();
+    _viewModel.getAllProducts();
+    _scrollController.addListener(() {
+      final pos = _scrollController.position;
+      if (pos.pixels > 0 && pos.pixels >= pos.maxScrollExtent - 200 ) {
+        _viewModel.loadNextPage();
+      }
     });
+  }
 
-    try{
-      final result = await ProductService().fetchProduct(
-        categoryId: selectedCategoryId,
-      );
-      setState(() {
-        products = result;
-        isLoadingProducts = false;
-      });
-    } catch (e) {
-      setState(() => isLoadingProducts = false);
-      debugPrint('Error load data produk: $e');
-    }
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -67,92 +44,174 @@ class _CatalogPageState extends State<CatalogPage> {
     return Scaffold(
       body: SafeArea(
         minimum: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                PrimaryButton(
-                  icon: Icons.arrow_back,
-                  padding: EdgeInsets.all(5),
-                ),
-                HighlightText(text: 'Katalog'),
-                PrimaryButton(
-                  icon: Icons.shopping_cart,
-                  padding: EdgeInsets.all(5),
-                ),
-              ],
-            ),
-            SizedBox(height: 15,),
-
-            searchBar(),
-            SizedBox(height: 15,),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Padding(
-                padding: EdgeInsetsGeometry.symmetric(vertical: 5),
-                child: Row(
-                  children: [
-                  ChipCategory(
-                    label: 'Semua',
-                    isSelected: selectedCategoryId == null,
-                    onTap: () {
-                      setState(() => selectedCategoryId = null);
-                      loadProducts();
-                    }
+        child: ListenableBuilder(listenable: _viewModel, builder: (context, _) {
+          return Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const SizedBox(width: 42),
+                  HighlightText(text: 'Katalog'),
+                  PrimaryButton(
+                    icon: Icons.shopping_cart,
+                    padding: EdgeInsets.all(5),
                   ),
-                  const SizedBox(width: 10),
-                  ...categories.map((category) {
-                    return Padding(
-                      padding: EdgeInsetsGeometry.only(right: 10),
-                      child: ChipCategory(
-                        label: category.name,
-                        isSelected: selectedCategoryId == category.id,
-                        onTap: () {
-                          setState(() => selectedCategoryId = category.id);
-                          loadProducts();
-                        },
-                      ),
-                    );
-                  })
-                  
                 ],
+              ),
+              
+              SizedBox(height: 15,),
+
+              _SearchBar(viewmodel: _viewModel),
+              
+              SizedBox(height: 15,),
+              
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Padding(
+                  padding: EdgeInsetsGeometry.symmetric(vertical: 5),
+                  child: Row(
+                    children: [
+                      _ChipCategory(
+                        label: 'Semua',
+                        isSelected: _viewModel.selectedCategoryId == null,
+                        onTap: () {
+                          _viewModel.selectedCategoryId = null;
+                          _viewModel.getAllProducts();
+                          if (_scrollController.hasClients) _scrollController.jumpTo(0);
+                        }
+                      ),
+                      
+                      const SizedBox(width: 10),
+                      
+                      ..._viewModel.categories.map((category) {
+                        return Padding(
+                          padding: EdgeInsetsGeometry.only(right: 10),
+                          child: _ChipCategory(
+                            label: category.name,
+                            isSelected: _viewModel.selectedCategoryId == category.id,
+                            onTap: () {
+                              _viewModel.selectedCategoryId = category.id;
+                              _viewModel.getAllProducts();
+                              if (_scrollController.hasClients) _scrollController.jumpTo(0);
+                            },
+                          ),
+                        );
+                      })
+                    ],
+                  ),
                 ),
               ),
-            ),
-            
-            Expanded(
-              child: GridView.builder(
-                padding: const EdgeInsets.all(20),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: 0.65,
-                ),
-                itemCount: products.length,
-                itemBuilder: (context, index) {
-                  final item = products[index];
-                  return CardProduct(
-                    product: item,
-                    onTap: (){
-
-                    },
-                    onAddCart: (){
-
-                    }
-                  );
-                },
+              
+              Expanded(
+                child: _buildProductContent()
               ),
-            ),
-          ],
-        ),
-      ),
+
+              if (_viewModel.isLoadingNextPage)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Lottie.asset(AppConstants.lottieLoading, height: 48),
+                ),
+            ],
+          );
+        }),
+      ),  
     );
+  }
+
+  Widget _buildProductContent() {
+      switch (_viewModel.productState) {
+      case ViewState.initial:
+      case ViewState.loading:
+        return Center(
+          child: Lottie.asset(
+            AppConstants.lottieLoading,
+            width: AppSizes.lottieMd,
+            height: AppSizes.lottieMd,
+          ),
+        );
+
+      case ViewState.error:
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: AppSizes.lottieSm,
+                height: AppSizes.lottieSm,
+                child: Transform.scale(
+                  scale: 2.2,
+                  child: Lottie.asset(
+                    AppConstants.lottieError,
+                    fit: BoxFit.contain,
+                    animate: true,
+                    repeat: false,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: AppSizes.sm),
+              
+              Text(_viewModel.errorMessage ?? 'Gagal memuat produk'),
+              
+              const SizedBox(height: AppSizes.md),
+              
+              PrimaryButton(
+                text: 'Coba Lagi',
+                onPressed: () => _viewModel.getAllProducts(),
+              ),
+            ],
+          ),
+        );
+
+      case ViewState.empty:
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Lottie.asset(AppConstants.lottieEmpty, width: AppSizes.lottieMd),
+              const SizedBox(height: AppSizes.sm),
+              const Text('Produk belum tersedia'),
+            ],
+          ),
+        );
+
+      case ViewState.success:
+        return GridView.builder(
+          controller: _scrollController,
+          padding: const EdgeInsets.all(20),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
+            childAspectRatio: 0.65,
+          ),
+          itemCount: _viewModel.products.length,
+          itemBuilder: (context, index) {
+            final item = _viewModel.products[index];
+            return _CardProduct(
+              viewmodel: _viewModel,
+              product: item,
+              onTap: (){
+
+              },
+              
+              onAddCart: (){
+
+              }
+            );
+          },
+        );
+    }
   }
 }
 
-class searchBar extends StatelessWidget{
+
+
+class _SearchBar extends StatelessWidget {  
+  final KatalogViewmodel viewmodel;
+
+  const _SearchBar({required this.viewmodel});
+
   @override
   Widget build (BuildContext context){
     return Container(
@@ -167,26 +226,28 @@ class searchBar extends StatelessWidget{
           ),
         ],
       ),
-      child: const TextField(
+      child: TextField(
         decoration: InputDecoration(
           hintText: 'Cari produk...',
           prefixIcon: Icon(Icons.search),
           border: InputBorder.none,
           contentPadding: EdgeInsets.symmetric(vertical: 12),
         ),
+        onSubmitted: (value) {
+          viewmodel.searchProducts(value);
+        },
       ),
     );
 
   }
 }
 
-class ChipCategory extends StatelessWidget{
+class _ChipCategory extends StatelessWidget{
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
-  const ChipCategory({
-    super.key,
+  const _ChipCategory({
     required this.label,
     required this.isSelected,
     required this.onTap
@@ -220,32 +281,22 @@ class ChipCategory extends StatelessWidget{
   }
 }
 
-class CardProduct extends StatelessWidget{
+class _CardProduct extends StatelessWidget {
   final ProductModel product;
   final VoidCallback onTap;
   final VoidCallback onAddCart;
+  final KatalogViewmodel viewmodel;
 
-
-  const CardProduct({
-    super.key,
+  const _CardProduct({
     required this.product,
     required this.onTap,
-    required this.onAddCart
+    required this.onAddCart,
+    required this.viewmodel
   });
-
-  String formatPrice(String rawPrice) {
-    final number = double.tryParse(rawPrice)?.toInt() ?? 0;
-    final formatted = number.toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]}.',
-    );
-    return 'Rp $formatted';
-  }
 
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
-    final secondaryColor = Theme.of(context).colorScheme.secondary;
 
     return GestureDetector(
       onTap: onTap,
@@ -293,9 +344,8 @@ class CardProduct extends StatelessWidget{
             ),
             const SizedBox(height: 4),
 
-            // 3. HARGA PRODUK
             Text(
-              formatPrice(product.price),
+              viewmodel.formatPrice(product.price),
               style: Theme.of(context).textTheme.labelLarge
             ),
             const SizedBox(height: 8),
