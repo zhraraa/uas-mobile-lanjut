@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:uas_mobile_lanjut/screens/katalog_page.dart';
+import 'package:uas_mobile_lanjut/core/constants/app_route.dart';
+import 'package:uas_mobile_lanjut/screens/signin_page.dart';
+import 'package:uas_mobile_lanjut/screens/signup_page.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -15,7 +17,11 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Mobile Lanjut',
       theme: AppTheme.theme,
-      home: const CatalogPage(),
+      initialRoute: AppRoutes.register,
+      routes: {
+        AppRoutes.register:(context) => const SignUpPage(),
+        AppRoutes.login:(context) => const SignInPage(),
+      },
     );
   }
 }
