@@ -27,4 +27,18 @@ class AuthService {
 
     return RegisterResponseModel.fromJson(response);
   }
+
+  Future<LoginResponseModel> login({
+    required String email,
+    required String password,
+  }) async {
+    final response = await _apiClient.post(
+      ApiConstants.login,
+      body: {
+        'email': email,
+        'password': password
+      }
+    );
+    return LoginResponseModel.fromJson(response);
+  }
 }
