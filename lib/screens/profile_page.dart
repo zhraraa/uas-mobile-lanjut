@@ -1,14 +1,35 @@
 import 'package:flutter/material.dart';
-
+import 'package:uas_mobile_lanjut/core/state/view_state.dart';
+import 'package:uas_mobile_lanjut/viewmodels/profile_viewmodel.dart';
+import '../data/models/profile_model.dart'; 
 import '../data/models/user_model.dart';
 import '../theme/app_colors.dart';
 import '../widgets/highlight_text.dart';
 import '../widgets/profile_info_tile.dart';
 
-class ProfilePage extends StatelessWidget {
-  final UserModel? user;
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({super.key});
 
-  const ProfilePage({super.key, this.user});
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+  }
+
+  class  _ProfilePageState extends State<ProfilePage> {
+    final ProfileViewmodel _viewmodel = ProfileViewmodel();
+  
+
+  @override
+  void initState(){
+    super.initState();
+    _viewmodel.getProfile();
+  }
+
+  @override
+  void dispose(){
+    _viewmodel.dispose();
+    super.dispose();
+  }
+
 
   String _getInitials(String name) {
     final parts = name.trim().split(RegExp(r'\s+'));
@@ -22,28 +43,45 @@ class ProfilePage extends StatelessWidget {
     return text[0].toUpperCase() + text.substring(1);
   }
 
+  String _formatGender(String? gender) {
+    if (gender == 'male') return 'Laki-laki';
+    if (gender == 'female') return 'Perempuan';
+    return '-';
+  }
+
+  String _formatBirthDate(String? rawDate){
+    if (rawDate == null || rawDate.isEmpty) return '-';
+    final date = DateTime.tryParse(rawDate);
+    if (date == null) return rawDate;
+    const bulan = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    return '${date.day} ${bulan[date.month - 1]} ${date.year}';
+  }
+
+
+  String _formatAddress(ProfileModel? profile) {
+    if (profile == null) return '-';
+    final parts = [
+      profile.address,
+      profile.city,
+      profile.province,
+      profile.postalCode,
+    ].where((e) => e != null && e.trim().isNotEmpty).toList();
+    return parts.isEmpty ? '-' : parts.join(', ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    // Fallback data sementara sebelum disambung ke SessionStorage / API profil
-    final currentUser =
-        user ??
-        UserModel(
-          id: 1,
-          name: 'Irfan Munawar',
-          email: 'sampleemail@gmail.com',
-          phone: '081234567890',
-          role: 'customer',
-          isActive: true,
-        );
-
     return Scaffold(
       backgroundColor: AppColors.basePutih,
       body: Stack(
         children: [
-          // Dekorasi latar kiri atas (sama seperti signup_page.dart)
           Positioned(
             top: 0,
             left: 0,
@@ -59,260 +97,293 @@ class ProfilePage extends StatelessWidget {
           ),
 
           SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-              child: Column(
-                children: [
-                  // 1. Judul Halaman "Profil" dengan stabilo HighlightText
-                  Center(
-                    child: HighlightText(
-                      text: 'Profil',
-                      highlightHeight: 10,
-                      style: textTheme.headlineMedium?.copyWith(
-                        fontSize: 23,
+            child: ListenableBuilder(
+              listenable: _viewmodel,
+              builder: (context, __){
+                if(_viewmodel.isLoading){
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+
+                if(_viewmodel.state == ViewState.error){
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_viewmodel.errorMessage ?? 'Gagal Memuat Profile'),
+                        const SizedBox(height: 12,),
+                        ElevatedButton(
+                          onPressed: _viewmodel.getProfile,
+                          child: const Text('Coba Lagi')
+                          )
+                      ],
+                    ),
+                  );
+                }
+
+              final currentUser = _viewmodel.user;
+              final currentProfile = _viewmodel.profile;
+              if (currentUser == null) {
+                return const SizedBox.shrink();
+              }
+
+              return SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                child: Column(
+                  children: [
+                    // 1. Judul Halaman "Profil" dengan stabilo HighlightText
+                    Center(
+                      child: HighlightText(
+                        text: 'Profil',
+                        highlightHeight: 10,
+                        style: textTheme.headlineMedium?.copyWith(
+                          fontSize: 23,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                          color: AppColors.primaryTeks,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    // 2. Avatar Inisial + Dekorasi Burst + Ikon Kamera
+                    Center(
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned(
+                            top: -12,
+                            left: -22,
+                            child: Transform.rotate(
+                              angle: -0.65,
+                              child: Image.asset(
+                                'assets/decorations/burst.png',
+                                width: 28,
+                                cacheWidth: 100,
+                                errorBuilder: (_, _, _) =>
+                                    const SizedBox.shrink(),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            width: 92,
+                            height: 92,
+                            decoration: BoxDecoration(
+                              color: AppColors.baseKuning,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppColors.primaryTeks,
+                                width: 2.5,
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: AppColors.primaryTeks,
+                                  offset: Offset(0, 3),
+                                  blurRadius: 0,
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              _getInitials(currentUser.name),
+                              style: textTheme.headlineMedium?.copyWith(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primaryTeks,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: GestureDetector(
+                              onTap: () {},
+                              child: Container(
+                                width: 30,
+                                height: 30,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryBiru,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.primaryTeks,
+                                    width: 1.8,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.camera_alt_outlined,
+                                  color: AppColors.basePutih,
+                                  size: 15,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // 3. Nama & Email
+                    Text(
+                      currentUser.name,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        height: 1.2,
+                        height: 1.3,
                         color: AppColors.primaryTeks,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 24),
+                    const SizedBox(height: 4),
+                    Text(
+                      currentUser.email,
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        height: 1.5,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
 
-                  // 2. Avatar Inisial + Dekorasi Burst + Ikon Kamera
-                  Center(
-                    child: Stack(
-                      clipBehavior: Clip.none,
+                    // 4. Badge Role (Customer) & Status (Aktif)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Positioned(
-                          top: -12,
-                          left: -22,
-                          child: Transform.rotate(
-                            angle: -0.65,
-                            child: Image.asset(
-                              'assets/decorations/burst.png',
-                              width: 28,
-                              cacheWidth: 100,
-                              errorBuilder: (_, _, _) =>
-                                  const SizedBox.shrink(),
-                            ),
-                          ),
-                        ),
                         Container(
-                          width: 92,
-                          height: 92,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.baseKuning,
-                            shape: BoxShape.circle,
+                            borderRadius: BorderRadius.circular(999),
                             border: Border.all(
                               color: AppColors.primaryTeks,
-                              width: 2.5,
+                              width: 1.5,
                             ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: AppColors.primaryTeks,
-                                offset: Offset(0, 3),
-                                blurRadius: 0,
-                              ),
-                            ],
                           ),
-                          alignment: Alignment.center,
                           child: Text(
-                            _getInitials(currentUser.name),
-                            style: textTheme.headlineMedium?.copyWith(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
+                            _capitalize(currentUser.role),
+                            style: textTheme.bodySmall?.copyWith(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
                               color: AppColors.primaryTeks,
                             ),
                           ),
                         ),
-                        Positioned(
-                          right: 0,
-                          bottom: 0,
-                          child: GestureDetector(
-                            onTap: () {},
-                            child: Container(
-                              width: 30,
-                              height: 30,
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryBiru,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColors.primaryTeks,
-                                  width: 1.8,
+                        const SizedBox(width: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: currentUser.isActive
+                                ? AppColors.baseSukses
+                                : AppColors.baseError,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: AppColors.primaryTeks,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: currentUser.isActive
+                                      ? AppColors.hijauSukses
+                                      : AppColors.merahError,
                                 ),
                               ),
-                              child: const Icon(
-                                Icons.camera_alt_outlined,
-                                color: AppColors.basePutih,
-                                size: 15,
+                              const SizedBox(width: 6),
+                              Text(
+                                currentUser.isActive ? 'Aktif' : 'Nonaktif',
+                                style: textTheme.bodySmall?.copyWith(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: currentUser.isActive
+                                      ? AppColors.hijauSukses
+                                      : AppColors.merahError,
+                                ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 22),
 
-                  // 3. Nama & Email
-                  Text(
-                    currentUser.name,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      height: 1.3,
-                      color: AppColors.primaryTeks,
+                    // 5. Card 1: Info Pribadi (Telepon, Jenis Kelamin, Tgl Lahir, Alamat)
+                    _profileComicCard(
+                      children: [
+                        ProfileInfoTile(
+                          icon: Icons.phone_outlined,
+                          label: 'Nomor Telepon',
+                          value: currentUser.phone.isNotEmpty
+                              ? currentUser.phone
+                              : '-',
+                        ),
+                        _thinDivider(),
+                        ProfileInfoTile(
+                          icon: Icons.male_outlined,
+                          label: 'Jenis Kelamin',
+                          value: _formatGender(currentProfile?.gender),
+                        ),
+                        _thinDivider(),
+                        ProfileInfoTile(
+                          icon: Icons.calendar_today_outlined,
+                          label: 'Tanggal Lahir',
+                          value: _formatBirthDate(currentProfile?.birthDate),
+                        ),
+                        _thinDivider(),
+                        ProfileInfoTile(
+                          icon: Icons.location_on_outlined,
+                          label: 'Alamat',
+                          value: _formatAddress(currentProfile),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    currentUser.email,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      height: 1.5,
-                      color: colorScheme.onSurfaceVariant,
+                    const SizedBox(height: 16),
+
+                    // 6. Card 2: Menu (Edit Profil & Keluar)
+                    _profileComicCard(
+                      children: [
+                        ProfileInfoTile(
+                          icon: Icons.edit_note_outlined,
+                          label: 'Edit Profil',
+                          showCircleIcon: false,
+                          trailing: const Icon(
+                            Icons.chevron_right,
+                            color: AppColors.primaryTeks,
+                            size: 20,
+                          ),
+                          onTap: () {},
+                        ),
+                        _thinDivider(),
+                        ProfileInfoTile(
+                          icon: Icons.logout,
+                          label: 'Keluar',
+                          showCircleIcon: false,
+                          iconColor: AppColors.merahError,
+                          titleColor: AppColors.merahError,
+                          trailing: const Icon(
+                            Icons.chevron_right,
+                            color: AppColors.merahError,
+                            size: 20,
+                          ),
+                          onTap: () {},
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 14),
-
-                  // 4. Badge Role (Customer) & Status (Aktif)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.baseKuning,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: AppColors.primaryTeks,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Text(
-                          _capitalize(currentUser.role),
-                          style: textTheme.bodySmall?.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryTeks,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: currentUser.isActive
-                              ? AppColors.baseSukses
-                              : AppColors.baseError,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: AppColors.primaryTeks,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 7,
-                              height: 7,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: currentUser.isActive
-                                    ? AppColors.hijauSukses
-                                    : AppColors.merahError,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              currentUser.isActive ? 'Aktif' : 'Nonaktif',
-                              style: textTheme.bodySmall?.copyWith(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: currentUser.isActive
-                                    ? AppColors.hijauSukses
-                                    : AppColors.merahError,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 22),
-
-                  // 5. Card 1: Info Pribadi (Telepon, Jenis Kelamin, Tgl Lahir, Alamat)
-                  _profileComicCard(
-                    children: [
-                      ProfileInfoTile(
-                        icon: Icons.phone_outlined,
-                        label: 'Nomor Telepon',
-                        value: currentUser.phone.isNotEmpty
-                            ? currentUser.phone
-                            : '-',
-                      ),
-                      _thinDivider(),
-                      const ProfileInfoTile(
-                        icon: Icons.male_outlined,
-                        label: 'Jenis Kelamin',
-                        value: 'Laki-laki',
-                      ),
-                      _thinDivider(),
-                      const ProfileInfoTile(
-                        icon: Icons.calendar_today_outlined,
-                        label: 'Tanggal Lahir',
-                        value: '20 Mei 1998',
-                      ),
-                      _thinDivider(),
-                      const ProfileInfoTile(
-                        icon: Icons.location_on_outlined,
-                        label: 'Alamat',
-                        value: 'Jl. Sudirman No. 10, Bandar Lampung, Lampung 35111',
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // 6. Card 2: Menu (Edit Profil & Keluar)
-                  _profileComicCard(
-                    children: [
-                      ProfileInfoTile(
-                        icon: Icons.edit_note_outlined,
-                        label: 'Edit Profil',
-                        showCircleIcon: false,
-                        trailing: const Icon(
-                          Icons.chevron_right,
-                          color: AppColors.primaryTeks,
-                          size: 20,
-                        ),
-                        onTap: () {},
-                      ),
-                      _thinDivider(),
-                      ProfileInfoTile(
-                        icon: Icons.logout,
-                        label: 'Keluar',
-                        showCircleIcon: false,
-                        iconColor: AppColors.merahError,
-                        titleColor: AppColors.merahError,
-                        trailing: const Icon(
-                          Icons.chevron_right,
-                          color: AppColors.merahError,
-                          size: 20,
-                        ),
-                        onTap: () {},
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              );
+              }
             ),
           ),
         ],
