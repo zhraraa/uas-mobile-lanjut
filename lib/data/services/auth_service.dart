@@ -28,6 +28,10 @@ class AuthService {
     return RegisterResponseModel.fromJson(response);
   }
 
+  Future<void> logout() async {
+    await _apiClient.post(ApiConstants.logout);
+  }
+
   Future<LoginResponseModel> login({
     required String email,
     required String password,

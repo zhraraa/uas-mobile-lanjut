@@ -5,6 +5,11 @@ import 'package:uas_mobile_lanjut/data/models/profile_model.dart';
 import 'package:uas_mobile_lanjut/data/models/user_model.dart';
 import 'package:uas_mobile_lanjut/data/repositories/profile_repository.dart';
 
+// final AuthRepository _authRepository == AuthRepository();
+// final SessionStorage _storage == SessionStorage();
+
+
+
 class ProfileViewmodel extends ChangeNotifier{
   ProfileViewmodel({ProfileRepository? repository}) : _repository = repository ?? ProfileRepository();
 
@@ -42,5 +47,50 @@ class ProfileViewmodel extends ChangeNotifier{
   }
 
   }
-  
+    
+Future<bool> updateProfile({
+  required String fullName,
+  required String email,
+  required String phone,
+  required String gender,
+  required String birthDate,
+  required String address,
+  required String city,
+  required String province,
+  required String postalCode,
+}) async {
+  if (isLoading) return false;
+
+  _state = ViewState.loading;
+  _errorMessage = null;
+  notifyListeners();
+
+  try {
+    _result = await _repository.updateProfile(
+      fullName: fullName,
+      email: email,
+      phone: phone,
+      gender: gender,
+      birthDate: birthDate,
+      address: address,
+      city: city,
+      province: province,
+      postalCode: postalCode,
+    );
+    _state = ViewState.success;
+    notifyListeners();
+    return true;
+  } on ApiException catch (e) {
+    _errorMessage = e.fieldErrors?.values.first ?? e.message;
+    _state = ViewState.error;
+    notifyListeners();
+    return false;
+  } catch (e) {
+    _errorMessage = 'Terjadi kesalahan tak terduga. Silakan coba lagi.';
+    _state = ViewState.error;
+    notifyListeners();
+    return false;
+  }
 }
+}
+

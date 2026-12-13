@@ -15,4 +15,35 @@ class ProfileService {
 
     return ProfileResponseModel.fromJson(response);
   }
+
+  Future<ProfileResponseModel> updateProfile({
+    required String fullName,
+    required String email,
+    required String phone,
+    required String gender,
+    required String birthDate,
+    required String address,
+    required String city,
+    required String province,
+    required String postalCode,
+  }) async {
+    final response = await _apiClient.put(
+      ApiConstants.profile,
+      body: {
+        'name': fullName,
+        'email': email,
+        'phone': phone,
+        'full_name': fullName,
+        'gender': gender,
+        'birth_date': birthDate,
+        'address': address,
+        'city': city,
+        'province': province,
+        'postal_code': postalCode,
+      },
+    );
+
+    return ProfileResponseModel.fromJson(response);
+  }
+  
 }

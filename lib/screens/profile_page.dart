@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:uas_mobile_lanjut/core/constants/app_route.dart';
 import 'package:uas_mobile_lanjut/core/state/view_state.dart';
+import 'package:uas_mobile_lanjut/screens/edit_profile_page.dart';
 import 'package:uas_mobile_lanjut/viewmodels/profile_viewmodel.dart';
+import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
 import '../data/models/profile_model.dart'; 
 import '../data/models/user_model.dart';
 import '../theme/app_colors.dart';
@@ -72,6 +75,38 @@ class ProfilePage extends StatefulWidget {
     ].where((e) => e != null && e.trim().isNotEmpty).toList();
     return parts.isEmpty ? '-' : parts.join(', ');
   }
+
+  // Future<void> _onLogoutPressed() async {
+  //   final confirm = await showDialog<bool>(
+  //     context: context,
+  //     builder: (context) => AlertDialog(
+  //       title: Text("Keluar"),
+  //       content:  Text('Yakin ingin keluar dari akun ini?'),
+  //     actions: [
+  //       PrimaryButton(
+  //         text: 'Batal',
+  //         onPressed: () => Navigator.pop(context, false),
+  //       ),
+  //       PrimaryButton(
+  //         text: "Keluar",
+  //         onPressed: () => Navigator.pop(context, true),
+  //       )
+  //     ]
+  //     ),
+  //   );
+
+  //   if(confirm != true) return;
+
+  //   // await _viewmodel.logout();
+
+  //   if(!mounted) return;
+
+  //   Navigator.pushNamedAndRemoveUntil(
+  //     context,
+  //     AppRoutes.login,
+  //     (route) => false
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -223,7 +258,6 @@ class ProfilePage extends StatefulWidget {
                     ),
                     const SizedBox(height: 16),
 
-                    // 3. Nama & Email
                     Text(
                       currentUser.name,
                       style: textTheme.titleMedium?.copyWith(
@@ -245,7 +279,6 @@ class ProfilePage extends StatefulWidget {
                     ),
                     const SizedBox(height: 14),
 
-                    // 4. Badge Role (Customer) & Status (Aktif)
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -318,7 +351,6 @@ class ProfilePage extends StatefulWidget {
                     ),
                     const SizedBox(height: 22),
 
-                    // 5. Card 1: Info Pribadi (Telepon, Jenis Kelamin, Tgl Lahir, Alamat)
                     _profileComicCard(
                       children: [
                         ProfileInfoTile(
@@ -350,7 +382,6 @@ class ProfilePage extends StatefulWidget {
                     ),
                     const SizedBox(height: 16),
 
-                    // 6. Card 2: Menu (Edit Profil & Keluar)
                     _profileComicCard(
                       children: [
                         ProfileInfoTile(
@@ -362,7 +393,22 @@ class ProfilePage extends StatefulWidget {
                             color: AppColors.primaryTeks,
                             size: 20,
                           ),
-                          onTap: () {},
+                          onTap: () async {
+                            if(_viewmodel.result == null) return;
+
+                            final upload = await Navigator.push<bool>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => EditProfilePage(
+                                  profileData: _viewmodel.result!
+                                )
+                              )
+                            );
+
+                            if(upload==true){
+                              _viewmodel.getProfile();
+                            }
+                          },
                         ),
                         _thinDivider(),
                         ProfileInfoTile(
@@ -376,7 +422,7 @@ class ProfilePage extends StatefulWidget {
                             color: AppColors.merahError,
                             size: 20,
                           ),
-                          onTap: () {},
+                          onTap: (){},
                         ),
                       ],
                     ),
