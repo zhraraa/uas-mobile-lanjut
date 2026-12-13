@@ -1,6 +1,7 @@
 import 'package:uas_mobile_lanjut/core/constants/api_constants.dart';
 import 'package:uas_mobile_lanjut/core/network/api_client.dart';
 import 'package:uas_mobile_lanjut/data/models/product_list_response_model.dart';
+import 'package:uas_mobile_lanjut/data/models/product_model.dart';
 
 class ProductService {
   ProductService({ApiClient? apiClient}) : _apiClient = apiClient ?? ApiClient();
@@ -19,5 +20,13 @@ class ProductService {
     );
 
     return ProductListResponse.fromJson(response);
+  }
+
+  Future<ProductModel> getProductById(int id) async {
+    final response = await _apiClient.get(
+      '${ApiConstants.products}/$id',
+    );
+
+    return ProductModel.fromJson(response['data']);
   }
 }
