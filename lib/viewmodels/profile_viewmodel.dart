@@ -13,6 +13,9 @@ import 'package:uas_mobile_lanjut/data/repositories/profile_repository.dart';
 class ProfileViewmodel extends ChangeNotifier{
   ProfileViewmodel({ProfileRepository? repository}) : _repository = repository ?? ProfileRepository();
 
+  bool _isAvatarLoading = false;
+  bool get isAvatarLoading => _isAvatarLoading;
+
   final ProfileRepository _repository;
   
   ViewState _state = ViewState.initial;
@@ -92,5 +95,59 @@ Future<bool> updateProfile({
     return false;
   }
 }
+
+Future<bool> uploadAvatar({ required List<int> fileBytes, required String fileName, }) async {
+  if (_isAvatarLoading) return false;
+
+  _isAvatarLoading = true;
+  _errorMessage = null;
+  notifyListeners();
+
+  try{
+    await _repository.uploadAvatar(
+      fileBytes: fileBytes,
+      fileName: fileName
+    );
+
+    _result = await _repository.getProfile();
+    _state = ViewState.success;
+    return true;
+  } on ApiException catch(e){
+    _errorMessage = e.message;
+    return false;
+  } catch (e){
+    _errorMessage = "Gagal mengunggah foto profile";
+    return false;
+  } finally {
+    _isAvatarLoading = false;
+    notifyListeners();
+  }
+ }
+
+ Future<bool> deleteAvatar() async {
+  if(_isAvatarLoading) return false;
+
+  _isAvatarLoading = true;
+  _errorMessage = null;
+  notifyListeners();
+
+  try{
+    await _repository.deleteAvatar();
+    
+    _result = await _repository.getProfile();
+    _state = ViewState.success;
+    return true;
+  }on ApiException catch (e){
+    _errorMessage = e.message;
+    return false;
+  } catch (e){
+    _errorMessage = "Gagal menghapus foto profile";
+    return false;
+  } finally {
+    _isAvatarLoading = false;
+    notifyListeners();
+  }
+ }
+
 }
 

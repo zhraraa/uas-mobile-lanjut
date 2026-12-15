@@ -45,5 +45,22 @@ class ProfileService {
 
     return ProfileResponseModel.fromJson(response);
   }
+
+  Future<void> uploadAvatar({
+    required List<int> fileBytes,
+    required String fileName,
+  }) async {
+    await _apiClient.postMultipart(
+      ApiConstants.profileAvatar,
+      fileField: 'avatar', 
+      fileBytes: fileBytes,
+      fileName: fileName,
+    );
+  }
+
+  Future<void> deleteAvatar() async {
+    await _apiClient.delete(ApiConstants.profileAvatar);
+  }
+
   
 }

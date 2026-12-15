@@ -33,4 +33,18 @@ class ProfileRepository{
       postalCode: postalCode.trim(),
     );
   }
+
+  Future<void> uploadAvatar({
+    required List<int> fileBytes,
+    required String fileName,
+  }) {
+    return _profileService.uploadAvatar(
+      fileBytes: fileBytes,
+      fileName: fileName,
+    );
+  }
+
+  Future<void> deleteAvatar() {
+    return _profileService.deleteAvatar();
+  }
 }
