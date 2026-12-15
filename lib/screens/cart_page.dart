@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-
-import '../models/cart_item.dart';
-import '../theme/app_colors.dart';
-import '../widgets/cart_item_card.dart';
-import '../widgets/cart_summary_card.dart';
-import '../widgets/highlight_text.dart';
+import 'package:uas_mobile_lanjut/core/state/view_state.dart';
+import 'package:uas_mobile_lanjut/data/models/cart_model.dart';
+import 'package:uas_mobile_lanjut/theme/app_colors.dart';
+import 'package:uas_mobile_lanjut/viewmodels/cart_viewmodel.dart';
+import 'package:uas_mobile_lanjut/widgets/cart_item_card.dart';
+import 'package:uas_mobile_lanjut/widgets/cart_summary_card.dart';
+import 'package:uas_mobile_lanjut/widgets/highlight_text.dart';
+import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
+import 'package:uas_mobile_lanjut/widgets/status_dialog.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -14,119 +17,129 @@ class CartPage extends StatefulWidget {
 }
 
 class _CartPageState extends State<CartPage> {
-  final List<CartItem> _cartItems = [
-    CartItem(
-      id: 1,
-      title: 'Blue Frock',
-      price: 29.99,
-      discountPercentage: 11.7125,
-      quantity: 4,
-      placeholderIcon: Icons.checkroom_outlined,
-    ),
-    CartItem(
-      id: 2,
-      title: 'Generic Motorcycle',
-      price: 3999.99,
-      discountPercentage: 11.7125,
-      quantity: 3,
-      placeholderIcon: Icons.two_wheeler_outlined,
-    ),
-    CartItem(
-      id: 3,
-      title: 'IPhone 6',
-      price: 299.99,
-      discountPercentage: 11.7125,
-      quantity: 3,
-      placeholderIcon: Icons.phone_iphone_outlined,
-    ),
-    CartItem(
-      id: 4,
-      title: 'Baseball Ball',
-      price: 8.99,
-      discountPercentage: 11.7125,
-      quantity: 2,
-      placeholderIcon: Icons.sports_baseball_outlined,
-    ),
-  ];
+  final CartViewmodel _viewModel = CartViewmodel();
 
-  double get _subtotal =>
-      _cartItems.fold(0, (sum, item) => sum + item.subtotal);
-
-  double get _totalDiscount =>
-      _cartItems.fold(0, (sum, item) => sum + item.discountAmount);
-
-  double get _totalEstimate => _subtotal - _totalDiscount;
-
-  int get _totalQty => _cartItems.fold(0, (sum, item) => sum + item.quantity);
-
-  void _incrementQty(int index) {
-    setState(() {
-      _cartItems[index].quantity++;
-    });
+  @override
+  void initState() {
+    super.initState();
+    _viewModel.fetchCart();
   }
 
-  void _decrementQty(int index) {
-    setState(() {
-      if (_cartItems[index].quantity > 1) {
-        _cartItems[index].quantity--;
-      } else {
-        _cartItems.removeAt(index);
-      }
-    });
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
   }
 
-  void _clearCart() {
-    if (_cartItems.isEmpty) return;
-    setState(() {
-      _cartItems.clear();
-    });
+  Future<void> _onUpdateQty(int itemId, int newQty) async {
+    final isSuccess = await _viewModel.updateItemQuantity(
+      itemId: itemId,
+      quantity: newQty,
+    );
+
+    if (!mounted) return;
+    if (!isSuccess) {
+      await StatusDialog.showError(
+        context,
+        title: 'Gagal Memperbarui',
+        message: _viewModel.errorMessage ?? 'Gagal mengubah jumlah produk.',
+        buttonText: 'Oke',
+      );
+    }
   }
 
-  void _showOrderSimulationDialog() {
-    showDialog(
+  Future<void> _onRemoveItem(int itemId) async {
+    final isSuccess = await _viewModel.removeItem(itemId);
+
+    if (!mounted) return;
+    if (!isSuccess) {
+      await StatusDialog.showError(
+        context,
+        title: 'Gagal Menghapus',
+        message: _viewModel.errorMessage ?? 'Gagal menghapus item keranjang.',
+        buttonText: 'Oke',
+      );
+    }
+  }
+
+  Future<void> _onClearCartPressed() async {
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.basePutih,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: AppColors.primaryTeks, width: 1.8),
+          side: const BorderSide(color: AppColors.primaryTeks, width: 2),
         ),
         title: Text(
-          'Simulasi Pesanan Berhasil',
+          'Kosongkan Keranjang?',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            height: 1.3,
+            fontWeight: FontWeight.w800,
             color: AppColors.primaryTeks,
           ),
         ),
-        content: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppColors.baseSukses,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            'Total $_totalQty item senilai \$${_totalEstimate.toStringAsFixed(2)} berhasil disimulasikan!',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              height: 1.5,
-              color: AppColors.hijauSukses,
-            ),
-          ),
+        content: Text(
+          'Semua produk di dalam keranjang akan dihapus.',
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
         actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppColors.primaryTeks),
+            ),
+          ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryBiru,
+              backgroundColor: AppColors.merahError,
               foregroundColor: AppColors.basePutih,
             ),
-            child: const Text('OK'),
+            child: const Text('Hapus'),
           ),
         ],
       ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final isSuccess = await _viewModel.clearCart();
+    if (!mounted) return;
+
+    if (isSuccess) {
+      await StatusDialog.showSuccess(
+        context,
+        title: 'Berhasil',
+        message: _viewModel.message ?? 'Keranjang berhasil dikosongkan.',
+        buttonText: 'Oke',
+      );
+    } else {
+      await StatusDialog.showError(
+        context,
+        title: 'Gagal',
+        message: _viewModel.errorMessage ?? 'Gagal mengosongkan keranjang.',
+        buttonText: 'Oke',
+      );
+    }
+  }
+
+  Future<void> _showOrderSimulationDialog(
+    int totalItems,
+    double totalPrice,
+  ) async {
+    final value = totalPrice.toStringAsFixed(0);
+    final formatted = value.replaceAllMapped(
+      RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]}.',
+    );
+
+    await StatusDialog.showSuccess(
+      context,
+      title: 'Simulasi Pesanan Berhasil',
+      message:
+          'Total $totalItems item senilai Rp $formatted berhasil disimulasikan!',
+      buttonText: 'Oke',
     );
   }
 
@@ -137,106 +150,166 @@ class _CartPageState extends State<CartPage> {
     return Scaffold(
       backgroundColor: AppColors.basePutih,
       body: SafeArea(
-        child: Column(
-          children: [
-            // Header: Back, Judul Keranjang (22-24px ExtraBold + Stabilo), Hapus
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _headerCircleButton(
-                    icon: Icons.arrow_back,
-                    onTap: () => Navigator.maybePop(context),
-                  ),
-                  HighlightText(
-                    text: 'Keranjang',
-                    highlightHeight: 10,
-                    style: textTheme.headlineMedium?.copyWith(
-                      fontSize: 23,
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
-                      color: AppColors.primaryTeks,
-                    ),
-                  ),
-                  _headerCircleButton(
-                    icon: Icons.delete_outline,
-                    onTap: _clearCart,
-                  ),
-                ],
-              ),
-            ),
+        child: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            final cart = _viewModel.cart;
+            final items = cart?.items ?? [];
+            final totalItems = cart?.totalItems ?? 0;
+            final totalPrice = cart?.totalPrice ?? 0;
+            final canClear = items.isNotEmpty && !_viewModel.isMutating;
 
-            // List Item Keranjang
-            Expanded(
-              child: _cartItems.isEmpty
-                  ? Center(
-                      child: Text(
-                        'Keranjang masih kosong',
-                        style: textTheme.bodyMedium?.copyWith(
-                          fontSize: 13,
-                          color: const Color(0xFF4B5563),
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _headerCircleButton(
+                        icon: Icons.arrow_back,
+                        onTap: () => Navigator.maybePop(context),
+                      ),
+                      HighlightText(
+                        text: 'Keranjang',
+                        highlightHeight: 10,
+                        style: textTheme.headlineMedium?.copyWith(
+                          fontSize: 23,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                          color: AppColors.primaryTeks,
                         ),
                       ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 8,
+                      _headerCircleButton(
+                        icon: Icons.delete_outline,
+                        iconColor: canClear
+                            ? AppColors.primaryTeks
+                            : AppColors.mutedStroke,
+                        onTap: canClear ? _onClearCartPressed : null,
                       ),
-                      itemCount: _cartItems.length,
-                      itemBuilder: (context, index) {
-                        return CartItemCard(
-                          item: _cartItems[index],
-                          onIncrement: () => _incrementQty(index),
-                          onDecrement: () => _decrementQty(index),
-                        );
-                      },
-                    ),
-            ),
+                    ],
+                  ),
+                ),
+                if (_viewModel.isMutating)
+                  const LinearProgressIndicator(
+                    color: AppColors.primaryBiru,
+                    backgroundColor: AppColors.baseAbu,
+                    minHeight: 3,
+                  ),
+                Expanded(child: _buildBody(items, textTheme)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  child: CartSummaryCard(
+                    totalItems: totalItems,
+                    totalPrice: totalPrice,
+                    onSimulateOrder: _viewModel.isMutating
+                        ? null
+                        : () => _showOrderSimulationDialog(
+                            totalItems,
+                            totalPrice,
+                          ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
 
-            // Ringkasan Keranjang
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              child: CartSummaryCard(
-                subtotal: _subtotal,
-                discount: _totalDiscount,
-                total: _totalEstimate,
-                onSimulateOrder: _showOrderSimulationDialog,
+  Widget _buildBody(List<CartItemModel> items, TextTheme textTheme) {
+    if (_viewModel.isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primaryBiru),
+      );
+    }
+
+    if (_viewModel.state == ViewState.error) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _viewModel.errorMessage ?? 'Gagal memuat keranjang',
+                textAlign: TextAlign.center,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: AppColors.merahError,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 16),
+              PrimaryButton(
+                text: 'Coba Lagi',
+                onPressed: () => _viewModel.fetchCart(),
+                backgroundColor: AppColors.primaryBiru,
+                textColor: AppColors.basePutih,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (items.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Keranjang masih kosong',
+              style: textTheme.bodyMedium?.copyWith(
+                fontSize: 14,
+                color: const Color(0xFF4B5563),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: () => _viewModel.fetchCart(),
+              icon: const Icon(Icons.refresh, color: AppColors.primaryBiru),
+              label: const Text(
+                'Muat Ulang',
+                style: TextStyle(color: AppColors.primaryBiru),
               ),
             ),
           ],
         ),
-      ),
+      );
+    }
 
-      // Bottom Nav (Caption 11-12px SemiBold)
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: AppColors.basePutih,
-          border: Border(
-            top: BorderSide(
-              color: AppColors.mutedStroke.withValues(alpha: 0.35),
-              width: 1,
-            ),
-          ),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _navItem(icon: Icons.home_outlined, label: 'Beranda'),
-            _navItem(icon: Icons.grid_view_outlined, label: 'Katalog'),
-            _activeCartNavItem(),
-            _navItem(icon: Icons.person_outline, label: 'Profil'),
-          ],
-        ),
+    return RefreshIndicator(
+      onRefresh: _viewModel.fetchCart,
+      child: ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return CartItemCard(
+            item: item,
+            onIncrement: _viewModel.isMutating
+                ? null
+                : () => _onUpdateQty(item.id, item.quantity + 1),
+            onDecrement: _viewModel.isMutating
+                ? null
+                : () {
+                    if (item.quantity > 1) {
+                      _onUpdateQty(item.id, item.quantity - 1);
+                    } else {
+                      _onRemoveItem(item.id);
+                    }
+                  },
+          );
+        },
       ),
     );
   }
 
   Widget _headerCircleButton({
     required IconData icon,
-    required VoidCallback onTap,
+    Color iconColor = AppColors.primaryTeks,
+    VoidCallback? onTap,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -255,86 +328,8 @@ class _CartPageState extends State<CartPage> {
             ),
           ],
         ),
-        child: Icon(icon, color: AppColors.primaryTeks, size: 22),
+        child: Icon(icon, color: iconColor, size: 22),
       ),
-    );
-  }
-
-  Widget _navItem({required IconData icon, required String label}) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: const Color(0xFF6B7280), size: 22),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            height: 1.2,
-            color: const Color(0xFF6B7280),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _activeCartNavItem() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: AppColors.baseKuning,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.primaryTeks, width: 1.5),
-              ),
-              child: const Icon(
-                Icons.shopping_cart_outlined,
-                color: AppColors.primaryTeks,
-                size: 18,
-              ),
-            ),
-            if (_totalQty > 0)
-              Positioned(
-                right: -5,
-                top: -4,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryBiru,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '$_totalQty',
-                    style: const TextStyle(
-                      color: AppColors.basePutih,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          'Keranjang',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            height: 1.2,
-            color: AppColors.primaryTeks,
-          ),
-        ),
-      ],
     );
   }
 }

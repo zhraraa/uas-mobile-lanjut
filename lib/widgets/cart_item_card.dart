@@ -1,23 +1,32 @@
 import 'package:flutter/material.dart';
-
-import '../models/cart_item.dart';
-import '../theme/app_colors.dart';
+import 'package:uas_mobile_lanjut/data/models/cart_model.dart';
+import 'package:uas_mobile_lanjut/theme/app_colors.dart';
 
 class CartItemCard extends StatelessWidget {
-  final CartItem item;
-  final VoidCallback onIncrement;
-  final VoidCallback onDecrement;
+  final CartItemModel item;
+  final VoidCallback? onIncrement;
+  final VoidCallback? onDecrement;
 
   const CartItemCard({
     super.key,
     required this.item,
-    required this.onIncrement,
-    required this.onDecrement,
+    this.onIncrement,
+    this.onDecrement,
   });
+
+  String _formatRupiah(double amount) {
+    final value = amount.toStringAsFixed(0);
+    final formatted = value.replaceAllMapped(
+      RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]}.',
+    );
+    return 'Rp $formatted';
+  }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final imageUrl = item.product.imageUrl;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -25,40 +34,49 @@ class CartItemCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.basePutih,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.primaryTeks, width: 1.8),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.primaryTeks,
-            offset: Offset(0, 3),
-            blurRadius: 0,
-          ),
-        ],
+        border: const Border(
+          top: BorderSide(width: 2, color: AppColors.primaryTeks),
+          bottom: BorderSide(width: 5, color: AppColors.primaryTeks),
+          left: BorderSide(width: 2, color: AppColors.primaryTeks),
+          right: BorderSide(width: 5, color: AppColors.primaryTeks),
+        ),
       ),
       child: Row(
         children: [
-          // Area gambar produk (Soft Cool Gray / baseAbu)
+          // Gambar Produk dari API (atau ikon fallback jika image_url null)
           Container(
             width: 56,
             height: 56,
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: AppColors.baseAbu,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
-              item.placeholderIcon,
-              color: AppColors.primaryTeks,
-              size: 26,
-            ),
+            child: (imageUrl != null && imageUrl.isNotEmpty)
+                ? Image.network(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.shopping_bag_outlined,
+                      color: AppColors.primaryTeks,
+                      size: 26,
+                    ),
+                  )
+                : const Icon(
+                    Icons.shopping_bag_outlined,
+                    color: AppColors.primaryTeks,
+                    size: 26,
+                  ),
           ),
           const SizedBox(width: 14),
 
-          // Nama Produk (13-14px Bold, maxLines: 2) & Harga (13px Bold)
+          // Nama Produk & Harga dari API
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.title,
+                  item.product.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodyMedium?.copyWith(
@@ -70,7 +88,7 @@ class CartItemCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '\$${item.price.toStringAsFixed(2)}',
+                  _formatRupiah(item.price),
                   style: textTheme.bodyMedium?.copyWith(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -107,7 +125,7 @@ class CartItemCard extends StatelessWidget {
     );
   }
 
-  Widget _qtyButton({required IconData icon, required VoidCallback onTap}) {
+  Widget _qtyButton({required IconData icon, VoidCallback? onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(

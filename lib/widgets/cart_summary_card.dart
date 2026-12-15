@@ -1,22 +1,28 @@
 import 'package:flutter/material.dart';
-
-import '../theme/app_colors.dart';
-import 'highlight_text.dart';
-import 'primary_button.dart';
+import 'package:uas_mobile_lanjut/theme/app_colors.dart';
+import 'package:uas_mobile_lanjut/widgets/highlight_text.dart';
+import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
 
 class CartSummaryCard extends StatelessWidget {
-  final double subtotal;
-  final double discount;
-  final double total;
-  final VoidCallback onSimulateOrder;
+  final int totalItems;
+  final double totalPrice;
+  final VoidCallback? onSimulateOrder;
 
   const CartSummaryCard({
     super.key,
-    required this.subtotal,
-    required this.discount,
-    required this.total,
-    required this.onSimulateOrder,
+    required this.totalItems,
+    required this.totalPrice,
+    this.onSimulateOrder,
   });
+
+  String _formatRupiah(double amount) {
+    final value = amount.toStringAsFixed(0);
+    final formatted = value.replaceAllMapped(
+      RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]}.',
+    );
+    return 'Rp $formatted';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +51,7 @@ class CartSummaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Subtotal: \$${subtotal.toStringAsFixed(2)}',
+                      'Total Item: $totalItems barang',
                       style: textTheme.bodyMedium?.copyWith(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -54,21 +60,20 @@ class CartSummaryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Diskon: -\$${discount.toStringAsFixed(2)}',
+                      'Subtotal: ${_formatRupiah(totalPrice)}',
                       style: textTheme.bodyMedium?.copyWith(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.merahError,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 12),
-
               PrimaryButton(
                 text: 'Simulasi\nPesanan',
-                onPressed: total > 0 ? onSimulateOrder : null,
+                onPressed: totalItems > 0 ? onSimulateOrder : null,
                 backgroundColor: AppColors.secondaryBiru,
                 textColor: colorScheme.onPrimary,
                 padding: const EdgeInsets.symmetric(
@@ -91,7 +96,6 @@ class CartSummaryCard extends StatelessWidget {
             thickness: 1,
           ),
           const SizedBox(height: 8),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -106,7 +110,7 @@ class CartSummaryCard extends StatelessWidget {
                 ),
               ),
               HighlightText(
-                text: '\$${total.toStringAsFixed(2)}',
+                text: _formatRupiah(totalPrice),
                 highlightHeight: 10,
                 style: textTheme.titleMedium?.copyWith(
                   fontSize: 18,
