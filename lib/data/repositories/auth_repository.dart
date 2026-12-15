@@ -33,4 +33,9 @@ class AuthRepository {
       password: password
     );
   }
+
+  Future<void> logout() {
+    return _authService.logout();
+  }
+
 }
