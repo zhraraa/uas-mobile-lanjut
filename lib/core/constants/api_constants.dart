@@ -24,4 +24,8 @@ class ApiConstants {
 
   // Endpoint Categories
   static const String categories = '/categories';
+
+  // Endpoints Cart
+  static const String cart = '/cart';
+  static const String cartItems = '/cart/items';
 }
