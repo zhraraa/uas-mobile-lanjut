@@ -6,8 +6,7 @@ import 'package:uas_mobile_lanjut/viewmodels/profile_viewmodel.dart';
 import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uas_mobile_lanjut/widgets/status_dialog.dart';
-import '../data/models/profile_model.dart'; 
-import '../data/models/user_model.dart';
+import '../data/models/profile_model.dart';
 import 'dart:typed_data';
 import '../theme/app_colors.dart';
 import '../widgets/highlight_text.dart';
@@ -325,37 +324,49 @@ class ProfilePage extends StatefulWidget {
       }
     }
 
-  // Future<void> _onLogoutPressed() async {
-  //   final confirm = await showDialog<bool>(
-  //     context: context,
-  //     builder: (context) => AlertDialog(
-  //       title: Text("Keluar"),
-  //       content:  Text('Yakin ingin keluar dari akun ini?'),
-  //     actions: [
-  //       PrimaryButton(
-  //         text: 'Batal',
-  //         onPressed: () => Navigator.pop(context, false),
-  //       ),
-  //       PrimaryButton(
-  //         text: "Keluar",
-  //         onPressed: () => Navigator.pop(context, true),
-  //       )
-  //     ]
-  //     ),
-  //   );
+  Future<void> _onLogoutPressed() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.basePutih,
+        title: const Text('Keluar'),
+        content: const Text('Yakin ingin keluar dari akun ini?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text(
+              'Keluar',
+              style: TextStyle(color: AppColors.merahError),
+            ),
+          ),
+        ],
+      ),
+    );
 
-  //   if(confirm != true) return;
+    if (confirm != true) return;
 
-  //   // await _viewmodel.logout();
+    final isSuccess = await _viewmodel.logout();
+    if (!mounted) return;
 
-  //   if(!mounted) return;
-
-  //   Navigator.pushNamedAndRemoveUntil(
-  //     context,
-  //     AppRoutes.login,
-  //     (route) => false
-  //   );
-  // }
+    if (isSuccess) {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        AppRoutes.login,
+        (route) => false,
+      );
+    } else {
+      await StatusDialog.showError(
+        context,
+        title: 'Gagal Keluar',
+        message: _viewmodel.errorMessage ?? 'Gagal keluar dari akun.',
+        buttonText: 'Oke',
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -383,7 +394,7 @@ class ProfilePage extends StatefulWidget {
           SafeArea(
             child: ListenableBuilder(
               listenable: _viewmodel,
-              builder: (context, __){
+              builder: (context, _){
                 if(_viewmodel.isLoading){
                   return const Center(
                     child: CircularProgressIndicator(),
@@ -694,7 +705,9 @@ class ProfilePage extends StatefulWidget {
                             color: AppColors.merahError,
                             size: 20,
                           ),
-                          onTap: (){},
+                          onTap: _viewmodel.isLoggingOut
+                              ? null
+                              : _onLogoutPressed,
                         ),
                       ],
                     ),
@@ -705,29 +718,6 @@ class ProfilePage extends StatefulWidget {
             ),
           ),
         ],
-      ),
-
-      // 7. Bottom Navigation Bar
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: AppColors.basePutih,
-          border: Border(
-            top: BorderSide(
-              color: AppColors.mutedStroke.withValues(alpha: 0.35),
-              width: 1,
-            ),
-          ),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _navItem(context, Icons.home_outlined, 'Beranda'),
-            _navItem(context, Icons.menu_book_outlined, 'Katalog'),
-            _cartNavItem(context, 3),
-            _activeProfileNavItem(context),
-          ],
-        ),
       ),
     );
   }
@@ -753,111 +743,6 @@ class ProfilePage extends StatefulWidget {
         ),
       ),
       child: Column(children: children),
-    );
-  }
-
-  Widget _navItem(BuildContext context, IconData icon, String label) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          icon,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-          size: 22,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            height: 1.2,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _cartNavItem(BuildContext context, int count) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Icon(
-              Icons.shopping_cart_outlined,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              size: 22,
-            ),
-            if (count > 0)
-              Positioned(
-                right: -6,
-                top: -4,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 1,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryBiru,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '$count',
-                    style: const TextStyle(
-                      color: AppColors.basePutih,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Keranjang',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            height: 1.2,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _activeProfileNavItem(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: AppColors.baseKuning,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.primaryTeks, width: 1.5),
-          ),
-          child: const Icon(
-            Icons.person_outline,
-            color: AppColors.primaryTeks,
-            size: 18,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          'Profil',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            height: 1.2,
-            color: AppColors.primaryTeks,
-          ),
-        ),
-      ],
     );
   }
 }
