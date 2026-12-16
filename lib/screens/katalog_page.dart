@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:uas_mobile_lanjut/core/constants/app_constants.dart';
+import 'package:uas_mobile_lanjut/core/constants/app_route.dart';
 import 'package:uas_mobile_lanjut/data/models/product_model.dart';
 import 'package:uas_mobile_lanjut/theme/app_sizes.dart';
 import 'package:uas_mobile_lanjut/viewmodels/katalog_viewmodel.dart';
 import 'package:uas_mobile_lanjut/widgets/highlight_text.dart';
 import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
 import 'package:uas_mobile_lanjut/core/state/view_state.dart';
+import 'package:uas_mobile_lanjut/widgets/product_image.dart';
 
 class CatalogPage extends StatefulWidget {
   const CatalogPage({super.key});
@@ -192,7 +194,11 @@ class _CatalogPageState extends State<CatalogPage> {
               viewmodel: _viewModel,
               product: item,
               onTap: (){
-
+                Navigator.pushNamed(
+                  context,
+                  AppRoutes.productDetail,
+                  arguments: item.id
+                );
               },
               
               onAddCart: (){
@@ -317,22 +323,10 @@ class _CardProduct extends StatelessWidget {
                   color: const Color(0xFFF3F4F6),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: product.imageUrl != null && product.imageUrl!.isNotEmpty
-                    ? Image.network(
-                      product.imageUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => 
-                        Icon(
-                          Icons.image_not_supported_outlined,
-                          color: Colors.grey,
-                          size: 32,  
-                        ),
-                    )
-                    : const Icon(Icons.inventory_2_outlined,
-                          color: Colors.grey, size: 32), 
-                ),
+                child: ProductImage(
+                  imageUrl: product.imageUrl,
+                  width: double.infinity,
+                )
               ) 
             ),
             const SizedBox(height: 10),
