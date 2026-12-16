@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class PrimaryButton extends StatelessWidget {
   final String? text;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final dynamic icon;
   final bool isLoading;
   final bool isFullWidth;
   final double? height;
@@ -12,6 +12,7 @@ class PrimaryButton extends StatelessWidget {
   final Color? backgroundColor;
   final Color? textColor;
   final EdgeInsets? padding;
+  final double? borderRadius;
 
   const PrimaryButton({
     super.key,
@@ -26,6 +27,7 @@ class PrimaryButton extends StatelessWidget {
     this.backgroundColor,
     this.textColor,
     this.padding = const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+    this.borderRadius,
   });
 
   @override
@@ -39,7 +41,7 @@ class PrimaryButton extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: borderRadius != null ? BorderRadius.circular(borderRadius!) : BorderRadius.circular(999),
         border: Border(
           top: BorderSide(width: 2, color: Colors.black),
           bottom: BorderSide(width: 5, color: Colors.black),
@@ -72,10 +74,14 @@ class PrimaryButton extends StatelessWidget {
               : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (icon != null) ...[
-                      Icon(icon, color: fgColor),
+                    if (icon != null)
+                      if (icon is IconData) ... [
+                        Icon(icon, color: fgColor)
+                      ] else ... [
+                        icon
+                      ],
+                      
                       if (text != null) ...[SizedBox(width: 8)],
-                    ],
                     
                     Text(
                       text ?? '',

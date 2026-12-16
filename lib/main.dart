@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:uas_mobile_lanjut/core/constants/app_route.dart';
+import 'package:uas_mobile_lanjut/screens/category_page.dart';
 import 'package:uas_mobile_lanjut/screens/katalog_page.dart';
 import 'package:uas_mobile_lanjut/screens/profile_page.dart';
 import 'package:uas_mobile_lanjut/screens/signin_page.dart';
@@ -25,6 +26,7 @@ class MyApp extends StatelessWidget {
         AppRoutes.login:(context) => const SignInPage(),
         AppRoutes.home:(context) => const CatalogPage(),
         AppRoutes.profile: (context) => const ProfilePage(),
+        AppRoutes.category: (context) => const CategoryPage(),
       },
     );
   }
