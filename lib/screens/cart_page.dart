@@ -166,19 +166,9 @@ class _CartPageState extends State<CartPage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _headerCircleButton(
-                        icon: Icons.arrow_back,
-                        onTap: () => Navigator.maybePop(context),
-                      ),
+                      const SizedBox(width: 42),
                       HighlightText(
                         text: 'Keranjang',
-                        highlightHeight: 10,
-                        style: textTheme.headlineMedium?.copyWith(
-                          fontSize: 23,
-                          fontWeight: FontWeight.w800,
-                          height: 1.2,
-                          color: AppColors.primaryTeks,
-                        ),
                       ),
                       _headerCircleButton(
                         icon: Icons.delete_outline,

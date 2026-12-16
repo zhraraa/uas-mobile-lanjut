@@ -17,6 +17,12 @@ class AuthRepository {
     return token != null && token.trim().isNotEmpty;
   }
 
+  Future<bool> isAdmin() async {
+    final role = await _storage.getRole();
+
+    return role == 'admin';
+  }
+
   Future<RegisterResponseModel> register({
     required String name,
     required String phone,

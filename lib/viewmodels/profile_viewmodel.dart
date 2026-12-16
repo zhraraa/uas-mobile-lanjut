@@ -166,12 +166,12 @@ class ProfileViewmodel extends ChangeNotifier {
 
     try {
       await _authRepository.logout();
-      await _storage.removeToken();
+      await _storage.clearSession();
       _result = null;
       return true;
     } on ApiException catch (e) {
       if (e.type == ApiExceptionType.unauthorized) {
-        await _storage.removeToken();
+        await _storage.clearSession();
         _result = null;
         return true;
       }
