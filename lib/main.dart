@@ -4,6 +4,7 @@ import 'package:uas_mobile_lanjut/screens/katalog_page.dart';
 import 'package:uas_mobile_lanjut/screens/profile_page.dart';
 import 'package:uas_mobile_lanjut/screens/signin_page.dart';
 import 'package:uas_mobile_lanjut/screens/signup_page.dart';
+import 'package:uas_mobile_lanjut/screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -19,8 +20,9 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Mobile Lanjut',
       theme: AppTheme.theme,
-      initialRoute: AppRoutes.login,
+      initialRoute: AppRoutes.splash,
       routes: {
+        AppRoutes.splash:(context) => const SplashScreen(),
         AppRoutes.register:(context) => const SignUpPage(),
         AppRoutes.login:(context) => const SignInPage(),
         AppRoutes.home:(context) => const CatalogPage(),
