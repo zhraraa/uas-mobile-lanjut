@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:uas_mobile_lanjut/screens/cart_page.dart';
 import 'package:uas_mobile_lanjut/screens/category_page.dart';
 import 'package:uas_mobile_lanjut/screens/katalog_page.dart';
+import 'package:uas_mobile_lanjut/screens/product_page.dart';
 import 'package:uas_mobile_lanjut/screens/profile_page.dart';
 import 'package:uas_mobile_lanjut/viewmodels/main_viewmodel.dart';
 import 'package:uas_mobile_lanjut/widgets/app_bottom_nav.dart';
@@ -43,7 +44,7 @@ class _MainScreenState extends State<MainScreen> {
         case 1:
           return CartPage(refreshTrigger: _viewModel.cartRefreshTick);
         case 2:
-          return const Placeholder();
+          return const ProductPage();
         case 3:
           return const CategoryPage();
         case 4:

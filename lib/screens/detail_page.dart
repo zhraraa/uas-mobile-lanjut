@@ -308,7 +308,7 @@ class _DetailPageState extends State<DetailPage> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text('Kategori: ${_viewModel.product?.category.name}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold)),
+                                        Text('Kategori: ${_viewModel.product?.category?.name ?? '-'}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold)),
                                         SizedBox(height: 2),
                                         Text('SKU: ${_viewModel.product?.sku}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold)),
                                         SizedBox(height: 2),
