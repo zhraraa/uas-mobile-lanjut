@@ -54,7 +54,7 @@ class PrimaryButton extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: isDisabled ? null : onPressed,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: borderRadius != null ? BorderRadius.circular(borderRadius!) : BorderRadius.circular(999),
           
           child: Padding(
             padding: padding!,
@@ -72,6 +72,7 @@ class PrimaryButton extends StatelessWidget {
                   ),
                 )
               : Row(
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (icon != null)
@@ -81,7 +82,7 @@ class PrimaryButton extends StatelessWidget {
                         icon
                       ],
                       
-                      if (text != null) ...[SizedBox(width: 8)],
+                      if (text != null && icon != null) ...[SizedBox(width: 8)],
                     
                     Text(
                       text ?? '',

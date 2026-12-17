@@ -225,8 +225,10 @@ class _CategoryPageState extends State<CategoryPage> {
         );
 
         case ViewState.success:
-          return ListView.separated(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+          return RefreshIndicator(
+            onRefresh: _viewModel.getAllCategories,
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(vertical: 8),
             itemCount: _viewModel.categories.length,
             separatorBuilder: (context, index) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
@@ -235,16 +237,15 @@ class _CategoryPageState extends State<CategoryPage> {
                 viewmodel: _viewModel,
                 category: item,
                 onTap: () {},
-                onEdit: () => _openFormCategory(item),
-                onDelete: () => _confirmDeleteCategory(item),
+                onEdit: () => _viewModel.isActionLoading ? null : _openFormCategory(item),
+                onDelete: () => _viewModel.isActionLoading ? null : _confirmDeleteCategory(item),
               );
             },
-          );
+          )
+        );
     }
   }
 }
-
-
 
 class _CardCategory extends StatelessWidget {
   final CategoryModel category;
@@ -263,8 +264,6 @@ class _CardCategory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = Theme.of(context).colorScheme.primary;
-
     return GestureDetector(
       onTap: onTap,
       child: Container(

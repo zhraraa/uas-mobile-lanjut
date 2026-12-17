@@ -14,7 +14,7 @@ class CategoryModel {
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
     return CategoryModel(
       id: json['id'],
-      name: json['name'],
+      name: json['name'] ?? '',
       description: json['description'] ?? '',
       isActive: json['is_active'] == true || json['is_active'] == 1
     );

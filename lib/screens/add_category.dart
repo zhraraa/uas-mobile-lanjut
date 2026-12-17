@@ -80,7 +80,7 @@ class _AddCategoryPageState extends State<AddCategoryPage> {
       await StatusDialog.showError(
         context,
         title: 'Gagal',
-        message: _viewmodel.errorMessage ?? 'Gagal menambah kategori baru.',
+        message: _viewmodel.errorMessage ?? (_isEdit ? 'Gagal mengubah kategori' : 'Gagal menambah kategori baru.'),
         buttonText: 'Oke',
       );
     }
@@ -152,7 +152,7 @@ class _AddCategoryPageState extends State<AddCategoryPage> {
                   listenable: _viewmodel,
                   builder: (context, _) {
                     return PrimaryButton(
-                      text: 'Simpan Perubahan',
+                      text: _isEdit ? 'Simpan Perubahan' : 'Tambah Kategori',
                       isLoading: _viewmodel.isActionLoading,
                       isFullWidth: true,
                       height: 50,

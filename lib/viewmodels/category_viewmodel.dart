@@ -68,17 +68,14 @@ Future<bool> addCategory({
         isActive: isActive,
       );
       _categoryState = ViewState.success;
-      notifyListeners();
       return true;
     } on ApiException catch (e) {
       _errorMessage = e.fieldErrors?.values.first ?? e.message;
       _categoryState = ViewState.error;
-      notifyListeners();
       return false;
     } catch (e) {
       _errorMessage = 'Terjadi kesalahan tak terduga. Silakan coba lagi.';
       _categoryState = ViewState.error;
-      notifyListeners();
       return false;
     } finally {
       _isActionLoading = false;
@@ -138,15 +135,12 @@ Future<bool> addCategory({
       _categories.removeWhere((category) => category.id == id);
       _categoryState = _categories.isEmpty ? ViewState.empty : ViewState.success;
 
-      notifyListeners();
       return true;
     } on ApiException catch (e) {
       _errorMessage = e.fieldErrors?.values.first ?? e.message;
-      notifyListeners();
       return false;
     } catch (e) {
       _errorMessage = 'gagal menghapus kategori. Silahkan coba lagi.';
-      notifyListeners();
       return false;
     } finally {
       _isActionLoading = false;
