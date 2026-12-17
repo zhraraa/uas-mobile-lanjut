@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:uas_mobile_lanjut/core/constants/app_route.dart';
+import 'package:uas_mobile_lanjut/screens/category_page.dart';
+import 'package:uas_mobile_lanjut/screens/katalog_page.dart';
+import 'package:uas_mobile_lanjut/screens/profile_page.dart';
 import 'package:uas_mobile_lanjut/screens/cart_page.dart';
 import 'package:uas_mobile_lanjut/screens/main_screen.dart';
 import 'package:uas_mobile_lanjut/screens/detail_page.dart';

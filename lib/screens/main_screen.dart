@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:uas_mobile_lanjut/screens/cart_page.dart';
+import 'package:uas_mobile_lanjut/screens/category_page.dart';
 import 'package:uas_mobile_lanjut/screens/katalog_page.dart';
 import 'package:uas_mobile_lanjut/screens/profile_page.dart';
 import 'package:uas_mobile_lanjut/viewmodels/main_viewmodel.dart';
@@ -44,7 +45,7 @@ class _MainScreenState extends State<MainScreen> {
         case 2:
           return const Placeholder();
         case 3:
-          return const Placeholder();
+          return const CategoryPage();
         case 4:
           return const ProfilePage();
         default:
