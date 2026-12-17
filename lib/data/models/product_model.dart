@@ -2,7 +2,7 @@ import 'category_model.dart';
 
 class ProductModel {
     final int id;
-    final CategoryModel category;
+    final CategoryModel? category;
     final String name;
     final String slug;
     final String sku;
@@ -16,7 +16,7 @@ class ProductModel {
 
     ProductModel({
         required this.id,
-        required this.category,
+        this.category,
         required this.name,
         required this.slug,
         required this.sku,
@@ -32,7 +32,9 @@ class ProductModel {
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
       id: json['id'],
-      category: CategoryModel.fromJson(json['category']),
+      category: json['category'] != null
+          ? CategoryModel.fromJson(json['category'] as Map<String, dynamic>)
+          : null,
       name: json['name'] ?? '',
       slug: json['slug'] ?? '',
       sku: json['sku'] ?? '',
@@ -42,7 +44,7 @@ class ProductModel {
       weight: json['weight'],
       image: json['image'],
       imageUrl: json['image_url'],
-      isActive: json['is_active'] ?? true,
+      isActive: json['is_active'] == true || json['is_active'] == 1,
     );
   }
 

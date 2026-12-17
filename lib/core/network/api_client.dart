@@ -92,9 +92,9 @@ class ApiClient {
 
   Future<Map<String, dynamic>> postMultipart(
     String endpoint, {
-    required String fileField,
-    required List<int> fileBytes,
-    required String fileName,
+    String? fileField,
+    List<int>? fileBytes,
+    String? fileName,
     Map<String, String>? fields,
   }) async {
     try {
@@ -105,7 +105,9 @@ class ApiClient {
         req.fields.addAll(fields);
       }
       
-      req.files.add(http.MultipartFile.fromBytes(fileField, fileBytes, filename: fileName));
+      if (fileField != null && fileBytes != null && fileName != null) {
+        req.files.add(http.MultipartFile.fromBytes(fileField, fileBytes, filename: fileName));
+      }
 
       final streamed = await req.send().timeout(ApiConstants.receiveTimeout);
       final res = await http.Response.fromStream(streamed);
