@@ -1,8 +1,8 @@
 class AppConstants {
   const AppConstants._();
 
-  static const String appName = '';
-  static const String appTagline = 'Platform E-Commerce Terbaik';
+  static const String appName = 'Mola Store';
+  static const String appTagline = 'Platform E-Commerce';
 
   static const String lottieSplash = 'assets/lottie/splash.json';
   static const String lottieLoading = 'assets/lottie/loading.json';

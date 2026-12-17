@@ -3,16 +3,19 @@ import 'package:uas_mobile_lanjut/core/network/api_exception.dart';
 import 'package:uas_mobile_lanjut/core/state/view_state.dart';
 import 'package:uas_mobile_lanjut/data/models/category_model.dart';
 import 'package:uas_mobile_lanjut/data/models/product_model.dart';
+import 'package:uas_mobile_lanjut/data/repositories/cart_repository.dart';
 import 'package:uas_mobile_lanjut/data/repositories/category_repository.dart';
 import 'package:uas_mobile_lanjut/data/repositories/product_repository.dart';
 
 class KatalogViewmodel extends ChangeNotifier {
-  KatalogViewmodel({ProductRepository? repository, CategoryRepository? categoryRepository})
+  KatalogViewmodel({ProductRepository? repository, CategoryRepository? categoryRepository, CartRepository? cartRepository})
     : _productRepository = repository ?? ProductRepository(),
-    _categoryRepository = categoryRepository ?? CategoryRepository();
+    _categoryRepository = categoryRepository ?? CategoryRepository(),
+    _cartRepository = cartRepository ?? CartRepository();
 
   final ProductRepository _productRepository;
   final CategoryRepository _categoryRepository;
+  final CartRepository _cartRepository;
 
   List<CategoryModel> _categories = [];
   List<ProductModel> _products = [];
@@ -39,7 +42,16 @@ class KatalogViewmodel extends ChangeNotifier {
 
   bool get isLoadingNextPage => _isLoadingNextPage;
   bool get hasNextPage => _currentPage < _lastPage;
-  
+
+  int? _addingProductId;
+  String? _addToCartMessage;
+  bool _isAddingToCart = false;
+
+
+  int? get addingProductId => _addingProductId;
+  String? get addToCartMessage => _addToCartMessage;
+  bool get isAddingToCart => _isAddingToCart;
+
   Future<void> getAllProducts() async {
     _products = [];
     _currentPage = 1;
@@ -142,5 +154,35 @@ class KatalogViewmodel extends ChangeNotifier {
       (Match m) => '${m[1]}.',
     );
     return 'Rp $formatted';
+  }
+
+  Future<bool> addToCart(int productId) async {
+    if (_addingProductId != null || _isAddingToCart) return false;
+    
+    _isAddingToCart = true;
+    _addingProductId = productId;
+    _errorMessage = null;
+    _addToCartMessage = null;
+    notifyListeners();
+
+    try{
+      final response = await _cartRepository.addItem(productId: _addingProductId!, quantity: 1);
+      _addToCartMessage = response.message;
+
+      return true;
+    }
+    on ApiException catch (e) {
+      _errorMessage = e.message;
+
+      return false;
+    } catch (e) {
+      _errorMessage = e.toString();
+      
+      return false;
+    } finally {
+      _addingProductId = null;
+      _isAddingToCart = false;
+      notifyListeners();
+    }
   }
 }

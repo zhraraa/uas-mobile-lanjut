@@ -10,7 +10,14 @@ import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
 import 'package:uas_mobile_lanjut/widgets/status_dialog.dart';
 
 class CartPage extends StatefulWidget {
-  const CartPage({super.key});
+  final bool showBackButton;
+  final int refreshTrigger;
+
+  const CartPage({
+    super.key,
+    this.showBackButton = false,
+    this.refreshTrigger = 0,
+  });
 
   @override
   State<CartPage> createState() => _CartPageState();
@@ -29,6 +36,15 @@ class _CartPageState extends State<CartPage> {
   void dispose() {
     _viewModel.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant CartPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    
+    if (widget.refreshTrigger != oldWidget.refreshTrigger) {
+      _viewModel.fetchCart();
+    }
   }
 
   Future<void> _onUpdateQty(int itemId, int newQty) async {
@@ -166,20 +182,19 @@ class _CartPageState extends State<CartPage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _headerCircleButton(
-                        icon: Icons.arrow_back,
-                        onTap: () => Navigator.maybePop(context),
-                      ),
+                      if (widget.showBackButton) ...[
+                        _headerCircleButton(
+                          icon: Icons.arrow_back,
+                          onTap: () => Navigator.pop(context),
+                        )
+                      ] else ...[
+                        const SizedBox(width: 42),
+                      ],
+
                       HighlightText(
                         text: 'Keranjang',
-                        highlightHeight: 10,
-                        style: textTheme.headlineMedium?.copyWith(
-                          fontSize: 23,
-                          fontWeight: FontWeight.w800,
-                          height: 1.2,
-                          color: AppColors.primaryTeks,
-                        ),
                       ),
+                      
                       _headerCircleButton(
                         icon: Icons.delete_outline,
                         iconColor: canClear

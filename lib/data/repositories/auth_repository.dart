@@ -1,12 +1,27 @@
+import 'package:uas_mobile_lanjut/core/storage/session_storage.dart';
 import 'package:uas_mobile_lanjut/data/models/auth_response_model.dart';
 import 'package:uas_mobile_lanjut/data/services/auth_service.dart';
 
 class AuthRepository {
   AuthRepository({
     AuthService? authService,
-  }) : _authService = authService ?? AuthService();
+    SessionStorage? storage,
+  })  : _authService = authService ?? AuthService(),
+        _storage = storage ?? SessionStorage();
 
   final AuthService _authService;
+  final SessionStorage _storage;
+
+  Future<bool> hasSession() async {
+    final token = await _storage.getToken();
+    return token != null && token.trim().isNotEmpty;
+  }
+
+  Future<bool> isAdmin() async {
+    final role = await _storage.getRole();
+
+    return role == 'admin';
+  }
 
   Future<RegisterResponseModel> register({
     required String name,

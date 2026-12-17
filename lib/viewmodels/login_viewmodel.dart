@@ -50,6 +50,7 @@ class LoginViewmodel extends ChangeNotifier {
       );
 
       await _storage.saveToken(_result!.token);
+      await _storage.saveRole(_result!.user?.role ?? 'customer');
 
       _state = ViewState.success;
       notifyListeners();
