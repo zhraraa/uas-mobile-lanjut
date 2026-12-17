@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:uas_mobile_lanjut/core/constants/app_constants.dart';
+import 'package:uas_mobile_lanjut/core/constants/app_route.dart';
 import 'package:uas_mobile_lanjut/core/state/view_state.dart';
 import 'package:uas_mobile_lanjut/theme/app_sizes.dart';
 import 'package:uas_mobile_lanjut/viewmodels/detail_viewmodel.dart';
 import 'package:uas_mobile_lanjut/widgets/highlight_text.dart';
 import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
 import 'package:uas_mobile_lanjut/widgets/product_image.dart';
+import 'package:uas_mobile_lanjut/widgets/status_dialog.dart';
 
 class DetailPage extends StatefulWidget {
   final int productId;
@@ -331,18 +333,22 @@ class _DetailPageState extends State<DetailPage> {
                                       width: 38,
                                       height: 38,
                                       padding: EdgeInsets.zero,
-                                      onPressed: () {},
+                                      onPressed: () {
+                                        _viewModel.decreaseQty();
+                                      },
                                     ),
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                                      child: Text('1', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 16)),
+                                      child: Text(_viewModel.qty.toString(), style: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 16)),
                                     ),
                                     PrimaryButton(
                                       icon: Icons.add,
                                       width: 38,
                                       height: 38,
                                       padding: EdgeInsets.zero,
-                                      onPressed: () {},
+                                      onPressed: () {
+                                        _viewModel.increaseQty();
+                                      },
                                     ),
                                   ],
                                 ),
@@ -360,7 +366,30 @@ class _DetailPageState extends State<DetailPage> {
                           backgroundColor: Theme.of(context).colorScheme.tertiary,
                           textColor: Theme.of(context).colorScheme.onTertiary,
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                          onPressed: () {},
+                          isLoading: _viewModel.isAddToCartLoading,
+                          onPressed: (!_viewModel.isAddToCartLoading) ? () async {
+                            final success = await _viewModel.addToCart();
+
+                            if (!context.mounted) return;
+                            
+                            if (success) {
+                              await StatusDialog.showSuccess(
+                                context,
+                                title: 'Berhasil',
+                                message: _viewModel.addToCartMessage ?? 'Produk berhasil ditambahkan ke keranjang.',
+                                buttonText: 'Ke Keranjang',
+                                onConfirm: () {
+                                  Navigator.pushReplacementNamed(context, AppRoutes.cart);
+                                },
+                              );
+                            } else {
+                              await StatusDialog.showError(
+                                context,
+                                title: 'Gagal',
+                                message: _viewModel.errorMessage ?? 'Terjadi kesalahan saat menambahkan ke keranjang.',
+                              );
+                            }
+                          } : null
                         ),
                       ]
                     ],

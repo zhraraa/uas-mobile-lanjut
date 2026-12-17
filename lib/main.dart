@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:uas_mobile_lanjut/core/constants/app_route.dart';
+import 'package:uas_mobile_lanjut/screens/cart_page.dart';
 import 'package:uas_mobile_lanjut/screens/main_screen.dart';
 import 'package:uas_mobile_lanjut/screens/detail_page.dart';
 import 'package:uas_mobile_lanjut/screens/signin_page.dart';
@@ -29,7 +30,8 @@ class MyApp extends StatelessWidget {
         AppRoutes.productDetail:(context) {
           final productId = ModalRoute.of(context)!.settings.arguments as int;
           return DetailPage(productId: productId);
-        }
+        },
+        AppRoutes.cart:(context) => const CartPage(showBackButton: true),
       },
     );
   }

@@ -9,6 +9,7 @@ import 'package:uas_mobile_lanjut/widgets/highlight_text.dart';
 import 'package:uas_mobile_lanjut/widgets/primary_button.dart';
 import 'package:uas_mobile_lanjut/core/state/view_state.dart';
 import 'package:uas_mobile_lanjut/widgets/product_image.dart';
+import 'package:uas_mobile_lanjut/widgets/status_dialog.dart';
 
 class CatalogPage extends StatefulWidget {
   const CatalogPage({super.key});
@@ -45,20 +46,12 @@ class _CatalogPageState extends State<CatalogPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        minimum: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        minimum: const EdgeInsets.only(left: 20, right: 20, top: 20),
         child: ListenableBuilder(listenable: _viewModel, builder: (context, _) {
           return Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox(width: 42),
-                  HighlightText(text: 'Katalog'),
-                  PrimaryButton(
-                    icon: Icons.shopping_cart,
-                    padding: EdgeInsets.all(5),
-                  ),
-                ],
+              Center(
+                child: HighlightText(text: 'Katalog'),
               ),
               
               SizedBox(height: 15,),
@@ -201,8 +194,25 @@ class _CatalogPageState extends State<CatalogPage> {
                 );
               },
               
-              onAddCart: (){
+              onAddCart: () async {
+                final success = await _viewModel.addToCart(item.id);
 
+                if (!context.mounted) return;
+
+                if (success) {
+                  await StatusDialog.showSuccess(
+                    context,
+                    title: 'Berhasil',
+                    message: _viewModel.addToCartMessage ?? "Produk berhasil ditambahkan ke keranjang",
+                    buttonText: 'Oke',
+                  );
+                } else {
+                  await StatusDialog.showError(
+                    context,
+                    title: 'Gagal',
+                    message: _viewModel.errorMessage ?? "Terjadi kesalahan saat menambahkan produk",
+                  );
+                }
               }
             );
           },
@@ -354,26 +364,15 @@ class _CardProduct extends StatelessWidget {
                     fontSize: 12,
                   ),
                 ),
-                GestureDetector(
-                  onTap: product.stock > 0 ? onAddCart : null,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: product.stock > 0 ? primaryColor : Colors.grey[400],
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.black, width: 1.5),
-                      boxShadow: const [
-                        BoxShadow(color: Colors.black, offset: Offset(1.5, 1.5)),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.add,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ),
-                ),
+
+                PrimaryButton(
+                  icon: Icons.add,
+                  onPressed: (product.stock > 0 && !viewmodel.isAddingToCart) ? onAddCart : null,
+                  isLoading: viewmodel.isAddingToCart && viewmodel.addingProductId == product.id,
+                  padding: EdgeInsets.all(0),
+                  backgroundColor: product.stock > 0 ? primaryColor : Colors.grey[400],
+                  textColor: Colors.white,
+                )
               ],
             )
           ],

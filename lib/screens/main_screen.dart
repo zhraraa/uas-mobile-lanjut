@@ -40,7 +40,7 @@ class _MainScreenState extends State<MainScreen> {
         case 0:
           return const CatalogPage();
         case 1:
-          return const CartPage();
+          return CartPage(refreshTrigger: _viewModel.cartRefreshTick);
         case 2:
           return const Placeholder();
         case 3:
@@ -55,7 +55,7 @@ class _MainScreenState extends State<MainScreen> {
         case 0:
           return const CatalogPage();
         case 1:
-          return const CartPage();
+          return CartPage(refreshTrigger: _viewModel.cartRefreshTick);
         case 2:
           return const ProfilePage();
         default:

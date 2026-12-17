@@ -27,6 +27,10 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   void _onViewModelChanged() {
+    if (!mounted) return;
+    final isCurrent = ModalRoute.of(context)?.isCurrent ?? false;
+    if (!isCurrent) return;
+
     if (!_hasNavigated && mounted && _viewModel.targetRoute != null) {
       _hasNavigated = true;
       Navigator.pushReplacementNamed(context, _viewModel.targetRoute!);
